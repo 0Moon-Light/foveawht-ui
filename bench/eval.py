@@ -30,6 +30,8 @@ def main():
     ap.add_argument("--data", default="data/synth")
     ap.add_argument("--split", default="val")
     ap.add_argument("--kernel", default="auto")
+    ap.add_argument("--precision", default="auto", choices=["auto", "fp32", "bf16"])
+    ap.add_argument("--dedup-iou", type=float, default=0.55)
     ap.add_argument("--batch-size", type=int, default=2)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--det-thr", type=float, default=0.10)
@@ -40,7 +42,8 @@ def main():
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model, cfg, ck = load_model(ROOT / args.weights if not Path(args.weights).is_absolute() else args.weights,
-                                stem_kernel=args.kernel, device=device)
+                                stem_kernel=args.kernel, device=device, precision=args.precision)
+    precision = getattr(model, "_precision", "fp32")
     ds = SynthUIDataset(ROOT / args.data if not Path(args.data).is_absolute() else args.data,
                         args.split, cfg, max_items=args.max_items or None)
     ld = DataLoader(ds, batch_size=args.batch_size, shuffle=False, num_workers=args.workers,
@@ -54,7 +57,7 @@ def main():
         for batch in ld:
             images = batch["images"].to(device)
             out = model(images)
-            raw = decode(out, score_thr=0.05)
+            raw = decode(out, score_thr=0.05, dedup_iou=args.dedup_iou)
             for i, meta in enumerate(batch["metas"]):
                 h, w = meta["height"], meta["width"]
                 ph, pw = padded_hw(h, w)
@@ -110,7 +113,9 @@ def main():
         "label": args.label,
         "device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
         "capability": f"sm_{cap[0]}{cap[1]}",
-        "kernel": args.kernel,
+        "kernel": cfg.stem_kernel,
+        "precision": precision,
+        "dedup_iou": args.dedup_iou,
         "weights": str(args.weights),
         "checkpoint_epoch": ck.get("epoch"),
         "checkpoint_metrics": ck.get("metrics"),

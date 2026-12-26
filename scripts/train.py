@@ -39,6 +39,10 @@ def build_parser():
     p.add_argument("--grad-clip", type=float, default=1.0)
     p.add_argument("--router-lr-scale", type=float, default=6.0)
     p.add_argument("--router-loss-weight", type=float, default=1.5)
+    p.add_argument("--router-rank-weight", type=float, default=0.10)
+    p.add_argument("--router-dice-weight", type=float, default=0.20)
+    p.add_argument("--router-rank-k", type=int, default=256)
+    p.add_argument("--router-margin", type=float, default=1.0)
     p.add_argument("--init-from", default="")
     p.add_argument("--reset-router", action="store_true")
     p.add_argument("--dim", type=int, default=256)
@@ -46,6 +50,11 @@ def build_parser():
     p.add_argument("--heads", type=int, default=8)
     p.add_argument("--route-budget", type=int, default=512)
     p.add_argument("--route-frac", type=float, default=0.20)
+    p.add_argument("--router-kind", default="mlp", choices=["mlp", "spatial"])
+    p.add_argument("--router-channels", type=int, default=64)
+    p.add_argument("--router-dil2", type=int, default=2)
+    p.add_argument("--coarse-head", action="store_true")
+    p.add_argument("--attn-impl", default="sdpa", choices=["sdpa", "manual"])
     p.add_argument("--eval-every", type=int, default=1)
     p.add_argument("--eval-thr", type=float, default=0.10)
     p.add_argument("--limit-train", type=int, default=0)
@@ -100,7 +109,9 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cfg = UIv2Config(dim=args.dim, depth=args.depth, heads=args.heads,
                      route_budget=args.route_budget, route_frac=args.route_frac,
-                     stem_kernel="torch")
+                     stem_kernel="torch", router_kind=args.router_kind,
+                     router_channels=args.router_channels, router_dil2=args.router_dil2,
+                     coarse_head=args.coarse_head, attn_impl=args.attn_impl)
     model = build_model(cfg).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     print(f"FoveaWHT-UI v2: {n_params/1e6:.2f}M params, device={device}", flush=True)
@@ -165,7 +176,11 @@ def main():
             images = batch["images"].to(device, non_blocking=True)
             targets = {k: v.to(device, non_blocking=True) for k, v in batch["targets"].items()}
             out = model(images)
-            loss, stats = compute_losses(out, targets, cfg, router_weight=args.router_loss_weight)
+            loss, stats = compute_losses(
+                out, targets, cfg, router_weight=args.router_loss_weight,
+                router_rank_weight=args.router_rank_weight,
+                router_dice_weight=args.router_dice_weight,
+                router_rank_k=args.router_rank_k, router_margin=args.router_margin)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
@@ -177,8 +192,10 @@ def main():
                 n = bi + 1
                 print(f"  ep{epoch} step {n}/{steps_per_epoch} lr {lr:.2e} "
                       f"loss {agg['loss']/n:.3f} router {agg['loss_router']/n:.3f} "
+                      f"(foc {agg.get('loss_router_focal',0.0)/n:.3f} dice {agg.get('loss_router_dice',0.0)/n:.3f} rank {agg.get('loss_router_rank',0.0)/n:.3f}) "
                       f"center {agg['loss_center']/n:.3f} box {agg['loss_box']/n:.3f} "
                       f"cls {agg['loss_cls']/n:.3f} click {agg['loss_click']/n:.3f} "
+                      f"coarse c/b/k {agg.get('loss_ccenter',0.0)/n:.3f}/{agg.get('loss_cbox',0.0)/n:.3f}/{agg.get('loss_cclick',0.0)/n:.3f} "
                       f"pos {agg['pos_rate']/n:.2f}", flush=True)
         train_time = time.time() - t0
         lr = lr_at(step)

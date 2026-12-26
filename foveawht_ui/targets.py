@@ -18,9 +18,11 @@ def build_targets(boxes, height: int, width: int, cfg: UIv2Config | None = None)
     """boxes: list of {'type','box':[x1,y1,x2,y2], 'click':[cx,cy]} (pixels).
 
     Returns dict of numpy arrays on the padded tile grid:
-      router [N] float (soft UI mask: 0.85 non-card, 0.35 card-only, 1.0 centre)
+      router [N] float (soft UI mask: 0.85 non-card, 0.0 card-only/background, 1.0 centre)
       valid [N] bool, cls [N] int64 (-1 if none), box [N,4] normalised ltrb,
       center [N] float (Gaussian centredness target), click [N,2] normalised.
+      Coarse card targets on the 8x8 periphery grid:
+      ccenter [64], cvalid [64], cbox [64,4], cclick [64,2].
     """
     cfg = cfg or UIv2Config()
     tile = 16
@@ -73,15 +75,52 @@ def build_targets(boxes, height: int, width: int, cfg: UIv2Config | None = None)
             d2 = ((cx - bcx) ** 2 + (cy - bcy) ** 2) / (tile * tile)
             center_t[inside] = np.exp(-d2 / (2.0 * sigma * sigma))[inside]
             click_t[inside] = np.stack([(bcx - cx) / pw, (bcy - cy) / ph], axis=-1)[inside]
-            val = 0.35 if typ == "card" else 0.85
-            router[inside] = np.maximum(router[inside], val) if typ != "card" else np.where(
-                router[inside] > 0.5, router[inside], val
-            )
+            # Cards are handled by the 64-token coarse card head: leaving card
+            # interiors at 0 stops the foveal router from spending its Top-M
+            # budget on large empty card areas (v2 wasted ~47% of selected tiles
+            # on card-only tiles). Card centre tiles still get the 1.0 prior below.
+            if typ != "card":
+                router[inside] = np.maximum(router[inside], 0.85)
     # object-centre prior: centre tiles of every box are top-priority router targets
     for x1, y1, x2, y2, typ in items:
         bcx, bcy = (x1 + x2) * 0.5, (y1 + y2) * 0.5
         d = np.sqrt((cx - bcx) ** 2 + (cy - bcy) ** 2)
         router[d <= 0.8 * tile] = 1.0
+
+    # ---- coarse card targets on the p x p periphery grid (one anchor per card)
+    p = cfg.periph
+    pcx = (np.arange(p, dtype=np.float32) + 0.5) / p * pw  # pixel x of cell centre
+    pcy = (np.arange(p, dtype=np.float32) + 0.5) / p * ph
+    ccenter = np.zeros(p * p, dtype=np.float32)
+    cvalid = np.zeros(p * p, dtype=bool)
+    cbox = np.zeros((p * p, 4), dtype=np.float32)
+    cclick = np.zeros((p * p, 2), dtype=np.float32)
+    gx_c, gy_c = np.meshgrid(pcx, pcy)  # [p,p] x, y pixel centres
+    for x1, y1, x2, y2, typ in items:
+        if typ != "card":
+            continue
+        bcx, bcy = (x1 + x2) * 0.5, (y1 + y2) * 0.5
+        inside = (gx_c >= x1) & (gx_c < x2) & (gy_c >= y1) & (gy_c < y2)
+        if inside.any():
+            iy, ix = np.nonzero(inside)
+            d2 = (gx_c[iy, ix] - bcx) ** 2 + (gy_c[iy, ix] - bcy) ** 2
+            k = int(np.argmin(d2))
+        else:
+            d2 = (gx_c - bcx) ** 2 + (gy_c - bcy) ** 2
+            k = int(np.argmin(d2))
+            iy, ix = np.unravel_index(k, (p, p))
+            iy, ix = np.array([iy]), np.array([ix])
+        k = int(iy[0] * p + ix[0])
+        ccx, ccy = float(gx_c[int(iy[0]), int(ix[0])]), float(gy_c[int(iy[0]), int(ix[0])])
+        cvalid[k] = True
+        ccenter[k] = 1.0
+        cbox[k] = [
+            max(0.0, (ccx - x1) / pw),
+            max(0.0, (ccy - y1) / ph),
+            max(0.0, (x2 - ccx) / pw),
+            max(0.0, (y2 - ccy) / ph),
+        ]
+        cclick[k] = [(bcx - ccx) / pw, (bcy - ccy) / ph]
 
     return {
         "router": router.reshape(n),
@@ -92,5 +131,9 @@ def build_targets(boxes, height: int, width: int, cfg: UIv2Config | None = None)
         "box": box_t.reshape(n, 4),
         "center": center_t.reshape(n),
         "click": click_t.reshape(n, 2),
+        "ccenter": ccenter,
+        "cvalid": cvalid,
+        "cbox": cbox,
+        "cclick": cclick,
         "grid": (ht, wt),
     }

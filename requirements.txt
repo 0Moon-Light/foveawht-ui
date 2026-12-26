@@ -3,5 +3,6 @@ torchvision>=0.16
 triton>=3.0 ; sys_platform == "linux"
 numpy>=1.24
 pillow>=10.0
-playwright>=1.40  # only for synth/generate_screens.py
+playwright>=1.40  # only for synth/generate_screens.py and synth/generate_real.py
+# ultralytics>=8.3  # optional: only for bench/bench_yolo.py (YOLO baselines)
 pytest>=8.0

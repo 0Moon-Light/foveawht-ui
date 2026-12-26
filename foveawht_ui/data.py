@@ -17,7 +17,8 @@ except Exception:  # pragma: no cover
 from .model import UIv2Config
 from .targets import build_targets
 
-TARGET_KEYS = ("router", "valid", "cls", "box", "center", "click", "ui_mask", "any_mask")
+TARGET_KEYS = ("router", "valid", "cls", "box", "center", "click", "ui_mask", "any_mask",
+               "ccenter", "cvalid", "cbox", "cclick")
 
 
 def load_rgb(path) -> torch.Tensor:

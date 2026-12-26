@@ -1,0 +1,365 @@
+{
+  "label": "RTX 5060 Ti v3 bf16 real test",
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "capability": "sm_120",
+  "kernel": "triton",
+  "precision": "bf16",
+  "dedup_iou": 0.55,
+  "weights": "weights/ui_v3_best.pt",
+  "checkpoint_epoch": 6,
+  "checkpoint_metrics": {
+    "per_class": {
+      "button": {
+        "AP50": 0.8341145624052011,
+        "AP50_95": 0.5034781838239201
+      },
+      "input": {
+        "AP50": 0.8476671956097626,
+        "AP50_95": 0.5548212785689683
+      },
+      "icon": {
+        "AP50": 0.9574704019219951,
+        "AP50_95": 0.8480693065261693
+      },
+      "text": {
+        "AP50": 0.6941313152141895,
+        "AP50_95": 0.47890599743575557
+      },
+      "card": {
+        "AP50": 0.661930165793148,
+        "AP50_95": 0.488395934502302
+      }
+    },
+    "mAP50": 0.7990627281888593,
+    "mAP50_95": 0.574734140171423,
+    "ap_by_threshold": {
+      "0.50": {
+        "button": 0.8341,
+        "input": 0.8477,
+        "icon": 0.9575,
+        "text": 0.6941,
+        "card": 0.6619
+      },
+      "0.55": {
+        "button": 0.8225,
+        "input": 0.8457,
+        "icon": 0.9561,
+        "text": 0.6929,
+        "card": 0.6403
+      },
+      "0.60": {
+        "button": 0.8046,
+        "input": 0.8353,
+        "icon": 0.954,
+        "text": 0.6843,
+        "card": 0.6161
+      },
+      "0.65": {
+        "button": 0.7747,
+        "input": 0.8197,
+        "icon": 0.954,
+        "text": 0.6736,
+        "card": 0.5896
+      },
+      "0.70": {
+        "button": 0.7062,
+        "input": 0.7982,
+        "icon": 0.945,
+        "text": 0.6293,
+        "card": 0.5602
+      },
+      "0.75": {
+        "button": 0.5878,
+        "input": 0.6899,
+        "icon": 0.9223,
+        "text": 0.5682,
+        "card": 0.5336
+      },
+      "0.80": {
+        "button": 0.3613,
+        "input": 0.4788,
+        "icon": 0.8998,
+        "text": 0.4486,
+        "card": 0.5038
+      },
+      "0.85": {
+        "button": 0.1252,
+        "input": 0.2057,
+        "icon": 0.8248,
+        "text": 0.2956,
+        "card": 0.4381
+      },
+      "0.90": {
+        "button": 0.0182,
+        "input": 0.0269,
+        "icon": 0.7341,
+        "text": 0.0972,
+        "card": 0.2767
+      },
+      "0.95": {
+        "button": 0.0003,
+        "input": 0.0003,
+        "icon": 0.3333,
+        "text": 0.0052,
+        "card": 0.0635
+      }
+    },
+    "pred_counts": {
+      "button": 1527,
+      "text": 812,
+      "card": 1475,
+      "icon": 1052,
+      "input": 499
+    },
+    "gt_counts": {
+      "text": 931,
+      "button": 1277,
+      "card": 875,
+      "input": 384,
+      "icon": 1083
+    },
+    "mean_pred_per_image": 26.825,
+    "mean_gt_per_image": 22.75,
+    "router": {
+      "ui_tile_fraction": 0.05417095588235294,
+      "topM_ui_recall": 0.5371419047591612,
+      "topM_ui_precision": 0.435458984375,
+      "background_prune": 0.9761127479970365,
+      "object_center_selected": 0.6258557442121031,
+      "n_center_checks": 4550
+    },
+    "eval_time_s": 5.7
+  },
+  "n_params": 1661524,
+  "split": "test",
+  "n_images": 350,
+  "det_thr": 0.1,
+  "headline": {
+    "per_class": {
+      "button": {
+        "AP50": 0.008605669449802723,
+        "AP50_95": 0.0023115940086343187
+      },
+      "input": {
+        "AP50": 3.302837253989026e-05,
+        "AP50_95": 4.475087761761972e-06
+      },
+      "icon": {
+        "AP50": 0.0,
+        "AP50_95": 0.0
+      },
+      "text": {
+        "AP50": 0.0012737291953765168,
+        "AP50_95": 0.0001908107387763946
+      },
+      "card": {
+        "AP50": 0.0008946602600217787,
+        "AP50_95": 0.0001615731239237866
+      }
+    },
+    "mAP50": 0.0021614174555481818,
+    "mAP50_95": 0.0005336905918192524,
+    "ap_by_threshold": {
+      "0.50": {
+        "button": 0.0086,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0013,
+        "card": 0.0009
+      },
+      "0.55": {
+        "button": 0.0062,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0005,
+        "card": 0.0004
+      },
+      "0.60": {
+        "button": 0.0039,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0001,
+        "card": 0.0002
+      },
+      "0.65": {
+        "button": 0.0027,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0,
+        "card": 0.0
+      },
+      "0.70": {
+        "button": 0.0014,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0,
+        "card": 0.0
+      },
+      "0.75": {
+        "button": 0.0003,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0,
+        "card": 0.0
+      },
+      "0.80": {
+        "button": 0.0,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0,
+        "card": 0.0
+      },
+      "0.85": {
+        "button": 0.0,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0,
+        "card": 0.0
+      },
+      "0.90": {
+        "button": 0.0,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0,
+        "card": 0.0
+      },
+      "0.95": {
+        "button": 0.0,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0,
+        "card": 0.0
+      }
+    },
+    "pred_counts": {
+      "card": 4112,
+      "text": 3432,
+      "button": 2932,
+      "input": 1303,
+      "icon": 132
+    },
+    "gt_counts": {
+      "button": 3963,
+      "input": 221,
+      "icon": 2656,
+      "text": 20979,
+      "card": 553
+    },
+    "mean_pred_per_image": 34.03142857142857,
+    "mean_gt_per_image": 81.06285714285714
+  },
+  "router": {
+    "ui_tile_fraction": 0.235,
+    "topM_ui_recall": 0.2129,
+    "topM_ui_precision": 0.6481,
+    "background_prune": 0.9747,
+    "object_center_selected": 0.2845,
+    "n_center_checks": 28372
+  },
+  "router_oracle": {
+    "topM_ui_recall": 0.3595,
+    "topM_any_recall": 0.284,
+    "upper_bound_ui_recall": 0.3646,
+    "definition": "tiles ranked by the ground-truth soft router target, same Top-M budget; recall of ui_mask tiles"
+  },
+  "threshold_sweep_ap50": [
+    {
+      "thr": 0.1,
+      "mAP50": 0.0022,
+      "preds_per_img": 34.03,
+      "per_class_AP50": {
+        "button": 0.0086,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0013,
+        "card": 0.0009
+      }
+    },
+    {
+      "thr": 0.15,
+      "mAP50": 0.0021,
+      "preds_per_img": 25.27,
+      "per_class_AP50": {
+        "button": 0.0085,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0011,
+        "card": 0.0007
+      }
+    },
+    {
+      "thr": 0.2,
+      "mAP50": 0.002,
+      "preds_per_img": 19.32,
+      "per_class_AP50": {
+        "button": 0.0085,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0009,
+        "card": 0.0005
+      }
+    },
+    {
+      "thr": 0.25,
+      "mAP50": 0.0019,
+      "preds_per_img": 14.88,
+      "per_class_AP50": {
+        "button": 0.0084,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0007,
+        "card": 0.0003
+      }
+    },
+    {
+      "thr": 0.3,
+      "mAP50": 0.0018,
+      "preds_per_img": 11.22,
+      "per_class_AP50": {
+        "button": 0.0083,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0005,
+        "card": 0.0003
+      }
+    },
+    {
+      "thr": 0.35,
+      "mAP50": 0.0017,
+      "preds_per_img": 8.13,
+      "per_class_AP50": {
+        "button": 0.0083,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0003,
+        "card": 0.0002
+      }
+    },
+    {
+      "thr": 0.4,
+      "mAP50": 0.0017,
+      "preds_per_img": 5.59,
+      "per_class_AP50": {
+        "button": 0.008,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0002,
+        "card": 0.0001
+      }
+    },
+    {
+      "thr": 0.5,
+      "mAP50": 0.0015,
+      "preds_per_img": 2.67,
+      "per_class_AP50": {
+        "button": 0.0074,
+        "input": 0.0,
+        "icon": 0.0,
+        "text": 0.0001,
+        "card": 0.0
+      }
+    }
+  ],
+  "eval_time_s": 12.73,
+  "protocol": "RGB [0,1], native 1920x1080, batch inference, decode with centredness threshold det_thr after 3x3 max-pool; boxes matched by IoU with pixel boxes."
+}

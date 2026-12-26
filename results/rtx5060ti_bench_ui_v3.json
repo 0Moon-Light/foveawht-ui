@@ -1,0 +1,227 @@
+{
+  "meta": {
+    "label": "RTX 5060 Ti v3 bf16",
+    "device": "NVIDIA GeForce RTX 5060 Ti",
+    "capability": "sm_120",
+    "vram_total_mb": 16283.0,
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "python": "3.11.13",
+    "kernel": "triton",
+    "precision": "bf16",
+    "weights": "weights/ui_v3_best.pt",
+    "epoch": 6,
+    "n_params": 1661524,
+    "config": {
+      "dim": 192,
+      "depth": 4,
+      "heads": 6,
+      "mlp_ratio": 2,
+      "route_budget": 512,
+      "route_frac": 0.2,
+      "periph": 8,
+      "gate_chunk": 16,
+      "center_sigma": 0.75,
+      "num_classes": 5,
+      "stem_kernel": "triton",
+      "rope_cycles": 64.0,
+      "router_kind": "spatial",
+      "router_channels": 64,
+      "router_dil2": 2,
+      "coarse_head": true,
+      "attn_impl": "sdpa"
+    },
+    "topk": 64,
+    "coarse_k": 8,
+    "dedup_iou": 0.55,
+    "protocol": "batch=1; stem kernel per --kernel; backbone+attention precision per --precision (bf16 uses SDPA/FlashAttention; final norm+heads stay FP32). CUDA Graph captures forward + 3x3 local-max + fixed Top-K candidate packing; CPU does threshold + class-aware IoU merge (decode_candidates). e2e wall includes static-input copy, graph replay, tiny D2H copy, CPU dedup and pixel scaling."
+  },
+  "results": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "tiles": [
+        120,
+        68
+      ],
+      "n_tiles": 8160,
+      "foveal_tokens": 512,
+      "periphery_tokens": 64,
+      "pruned_tiles_frac": 0.9294,
+      "backbone_tokens_frac": 0.0706,
+      "precision": "bf16",
+      "eager_model_ms": {
+        "median_ms": 9.38,
+        "mean_ms": 9.46,
+        "p90_ms": 9.84,
+        "min_ms": 8.77
+      },
+      "eager_vram_peak_mb": 76.1,
+      "decode_cpu_ms": {
+        "median_ms": 0.286,
+        "p90_ms": 0.324
+      },
+      "eager_decode_gpu_ms": {
+        "median_ms": 1.66,
+        "mean_ms": 1.71,
+        "p90_ms": 1.84,
+        "min_ms": 1.56
+      },
+      "eager_e2e_ms": {
+        "median_ms": 11.58,
+        "mean_ms": 11.58,
+        "p90_ms": 12.04,
+        "min_ms": 10.82
+      },
+      "eager_e2e_fps": 86.4,
+      "eager_dets_per_frame": 59,
+      "graph_vram_peak_mb": 116.1,
+      "graph_max_abs_diff": 0.0,
+      "graph_candidate_shape": [
+        1,
+        72,
+        10
+      ],
+      "graph_model_ms": {
+        "median_ms": 1.68,
+        "mean_ms": 1.68,
+        "p90_ms": 1.7,
+        "min_ms": 1.66
+      },
+      "graph_e2e_ms": {
+        "median_ms": 2.24,
+        "mean_ms": 2.27,
+        "p90_ms": 2.35,
+        "min_ms": 2.2
+      },
+      "graph_e2e_fps": 446.4,
+      "graph_dets_per_frame": 59,
+      "graph_e2e_speedup": 5.17,
+      "graph_model_speedup": 5.58
+    },
+    {
+      "width": 2048,
+      "height": 1080,
+      "tiles": [
+        128,
+        68
+      ],
+      "n_tiles": 8704,
+      "foveal_tokens": 512,
+      "periphery_tokens": 64,
+      "pruned_tiles_frac": 0.9338,
+      "backbone_tokens_frac": 0.0662,
+      "precision": "bf16",
+      "eager_model_ms": {
+        "median_ms": 9.01,
+        "mean_ms": 9.11,
+        "p90_ms": 9.5,
+        "min_ms": 8.53
+      },
+      "eager_vram_peak_mb": 96.7,
+      "decode_cpu_ms": {
+        "median_ms": 0.284,
+        "p90_ms": 0.311
+      },
+      "eager_decode_gpu_ms": {
+        "median_ms": 1.62,
+        "mean_ms": 1.67,
+        "p90_ms": 1.78,
+        "min_ms": 1.51
+      },
+      "eager_e2e_ms": {
+        "median_ms": 11.69,
+        "mean_ms": 11.7,
+        "p90_ms": 12.19,
+        "min_ms": 10.82
+      },
+      "eager_e2e_fps": 85.5,
+      "eager_dets_per_frame": 60,
+      "graph_vram_peak_mb": 130.1,
+      "graph_max_abs_diff": 0.0,
+      "graph_candidate_shape": [
+        1,
+        72,
+        10
+      ],
+      "graph_model_ms": {
+        "median_ms": 1.75,
+        "mean_ms": 1.75,
+        "p90_ms": 1.77,
+        "min_ms": 1.73
+      },
+      "graph_e2e_ms": {
+        "median_ms": 2.42,
+        "mean_ms": 2.42,
+        "p90_ms": 2.49,
+        "min_ms": 2.31
+      },
+      "graph_e2e_fps": 413.2,
+      "graph_dets_per_frame": 60,
+      "graph_e2e_speedup": 4.83,
+      "graph_model_speedup": 5.15
+    },
+    {
+      "width": 2048,
+      "height": 2048,
+      "tiles": [
+        128,
+        128
+      ],
+      "n_tiles": 16384,
+      "foveal_tokens": 512,
+      "periphery_tokens": 64,
+      "pruned_tiles_frac": 0.9648,
+      "backbone_tokens_frac": 0.0352,
+      "precision": "bf16",
+      "eager_model_ms": {
+        "median_ms": 9.23,
+        "mean_ms": 9.45,
+        "p90_ms": 10.49,
+        "min_ms": 8.61
+      },
+      "eager_vram_peak_mb": 166.0,
+      "decode_cpu_ms": {
+        "median_ms": 0.283,
+        "p90_ms": 0.322
+      },
+      "eager_decode_gpu_ms": {
+        "median_ms": 1.63,
+        "mean_ms": 1.74,
+        "p90_ms": 1.86,
+        "min_ms": 1.52
+      },
+      "eager_e2e_ms": {
+        "median_ms": 11.77,
+        "mean_ms": 11.82,
+        "p90_ms": 12.5,
+        "min_ms": 11.01
+      },
+      "eager_e2e_fps": 85.0,
+      "eager_dets_per_frame": 55,
+      "graph_vram_peak_mb": 222.1,
+      "graph_max_abs_diff": 0.0,
+      "graph_candidate_shape": [
+        1,
+        72,
+        10
+      ],
+      "graph_model_ms": {
+        "median_ms": 2.4,
+        "mean_ms": 2.41,
+        "p90_ms": 2.43,
+        "min_ms": 2.38
+      },
+      "graph_e2e_ms": {
+        "median_ms": 3.1,
+        "mean_ms": 3.14,
+        "p90_ms": 3.22,
+        "min_ms": 3.05
+      },
+      "graph_e2e_fps": 322.6,
+      "graph_dets_per_frame": 55,
+      "graph_e2e_speedup": 3.8,
+      "graph_model_speedup": 3.85
+    }
+  ]
+}

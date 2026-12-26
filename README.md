@@ -1,146 +1,208 @@
-# FoveaWHT-UI v2
+# FoveaWHT-UI v3
 
-**UI perception at 1080p in ~10 ms end-to-end on a desktop GPU.** A Walsh–Hadamard spectral UI backbone with a supervised foveal router, an anchor-free / NMS-free Set-of-Mark head, CUDA Graphs and a Temporal Delta-WHT cache — trained from scratch on DOM-grounded synthetic screens.
+**UI perception at 1080p in 2.24 ms end-to-end on an RTX 5060 Ti (CUDA Graph, BF16, in-graph Top-K decode)** — and a measured, honest account of what still doesn't work, including a held-out real-world test split where the model and YOLO baselines are compared.
 
-![FoveaWHT-UI v2 demo poster](demo_out/demo_poster.png)
+v3 upgrade over [v2](https://github.com/0Moon-Light/foveawht-ui/tree/b9d4aa6):
+- **Speed**: 10.45 ms → **2.24 ms** end-to-end at 1920×1080 on the RTX 5060 Ti (eager 11.58 ms): decode moved inside the CUDA Graph (3×3 max-pool + fixed Top-K=64 + coarse-8, packed `[1,72,10]`), BF16 backbone + Flash/SDPA attention, CPU class-aware IoU micro-dedup.
+- **Router / card**: spatial-context router on the tile grid (768→64 + dilated depthwise 3×3 blocks + focal/ranking losses), 64 periphery tokens, separate 8×8 **coarse card head**. Synthetic val mAP@50 **0.7943** (BF16) / **0.7991** (FP32), **card AP@50 0.207 → 0.658**, router Top-M recall **0.410 → 0.535** (target was 0.75+ — missed; reported honestly).
+- **Temporal Delta-WHT**: per-tile mean-or-max change test (`τ=2.5e-4`, `τ_max=0.02`), measured on both GPUs, plus an opt-in frame gate whose accuracy cost is measured and reported (off by default on sm_80+).
+- **Real-world evaluation**: 350 live web pages / 37 domains / 336 unique URLs, DOM-heuristic labels, never used for training or model/threshold selection; FoveaWHT‑UI v3 scores **mAP@50 0.0022** on it — a near-total transfer failure, documented below alongside YOLOv8n and YOLO11n trained on the same synthetic split at imgsz 1088 (1080 requested).
 
-*15-second Delta-WHT live clip: [`demo_out/demo.mp4`](demo_out/demo.mp4) (1920×1080 · 30 fps · H.264 · 15.0 s · 2.9 MB) — GIF preview below (720×405, 12 fps):*
+![FoveaWHT-UI v3 demo poster](demo_out/v3_demo_poster.png)
 
-![FoveaWHT-UI v2 demo clip](demo_out/demo.gif)
+*15-second live clip rendered on the GTX 1650: [`demo_out/v3_demo.mp4`](demo_out/v3_demo.mp4) (1920×1080 · 30 fps · H.264 · 15.0 s · 3.7 MB) · GIF preview below (12 fps):*
 
-The clip is rendered on the GTX 1650 in this repo's benchmark set (torch FP32 stem, score ≥ 0.30). Everything shown is measured live per frame: the latency number is the wall-clock `DeltaCache.step + decode + scale_detections` time of that frame (EMA 0.82 on the card, raw samples in the sparkline), `0.12%` is the share of 16×16 tiles whose stem features were actually recomputed, the cyan tiles are the Top-M foveal tokens, the amber corner tag counts active Δ tiles, the numbered boxes are Set-of-Mark detections, and the JSON pane is the exact payload emitted for that frame (first 15 of 26 detections).
+![FoveaWHT-UI v3 demo clip](demo_out/v3_demo.gif)
+
+*Split-screen YOLO vs FoveaWHT-UI v3 clip: [`demo_out/v3_split_yolo_vs_foveawht.mp4`](demo_out/v3_split_yolo_vs_foveawht.mp4) (1920×1080 · 30 fps · 15 s · RTX 5060 Ti measurements). Details in §2.7.*
+
+All numbers below are taken from saved JSON files in `results/`; nothing is estimated.
 
 ---
 
-## 1. What it is
+## 1. What it is (v3 architecture)
 
 | Stage | What it does | Where |
 |---|---|---|
-| **Fused spectral stem** | One pass `RGB → YCoCg → 16×16 block WHT` → 768-d per tile. Zero learnable parameters. On sm_80+ it runs as a single Triton kernel with BF16 tensor-core `tl.dot` and FP32 accumulation; otherwise a torch FP32 reference. | `foveawht_ui/stem.py` |
-| **Supervised foveal router** | Per-tile MLP scores a DOM-derived soft UI mask (BCE + sparsity; object centres weighted 1.0, card interiors 0.35). Hard top-$M$, $M=\min(512,\lceil 0.20 N\rceil)$, gated by $\sigma(s_i)$. An 8×8 adaptive average pool adds **64 periphery tokens** for global layout. At 1080p only **576 of 8160 tiles** reach the backbone. | `model.py`, `targets.py` |
-| **Shifted sequency gating** | RoPE-attention → `x ← x ⊙ σ(Wg x)` with a per-channel diagonal gate after a 16-channel block WHT, plus a sequency roll `(1+3·layer) mod 16` (shifted grid) and residual. | `model.py` |
-| **2D normalized RoPE** | Axial rotary embeddings on `(x/W, y/H) ∈ [0,1]²`, frequencies fixed in cycles-per-screen (up to 64). Same weights at 1080p, 2K, 4K, ultrawide. | `model.py` |
-| **Anchor-free / NMS-free head** | On the $M$ foveal tokens: centerness logit, `(l,t,r,b)`, 5 classes (`button, input, icon, text, card`) and a safe click point `(x,y)`. Decode is a **3×3 local max-pool** on the centerness map — no CPU NMS, no sorting of all boxes. | `model.py`, `decode.py` |
-| **CUDA Graphs** | The whole forward (stem + router + backbone + head) is captured and replayed; decode runs outside the graph. | `bench/bench_ui.py`, `delta.py` |
-| **Temporal Delta-WHT cache** | Live video: caches 768-d WHT features per tile; each frame, only tiles with mean \|pixel diff\| > τ (default 2.5e-4) are re-transformed and re-projected. Backbone + head + decode still run every frame. | `delta.py` |
+| **Fused spectral stem** | One pass `RGB → YCoCg → 16×16 block WHT` → 768-d per tile, 0 learnable parameters. On sm_80+ a single Triton kernel with BF16 tensor-core `tl.dot`, FP32 accumulation; torch FP32 reference elsewhere. | `foveawht_ui/stem.py` |
+| **Spatial-context foveal router** | On the 120×68 tile grid: `1×1 Linear 768→64`, two depthwise 3×3 blocks (dilations 1 and 2, residual), `1×1 → 1`. Trained with focal loss (γ=2) + pairwise InfoNCE ranking on the same soft UI target (non-card UI tiles 0.85, object-centre tiles 1.0, card interiors forced to 0). Hard top-$M$, $M=\min(512,\lceil0.20N\rceil)$, gated by $\sigma(s_i)$. 8×8 adaptive avg-pool adds **64 periphery tokens**. At 1080p **576 of 8160 tiles** reach the backbone. | `model.py`, `targets.py`, `losses.py` |
+| **Coarse card head** | Separate 8×8 spatial grid branch (64 tokens) with its own centerness/box/class head, so large cards/modals are not limited to the 16-px foveal grid. Decoded as top-8 coarse candidates alongside top-64 foveal ones. | `model.py`, `decode.py` |
+| **Shifted sequency gating + 2D normalized RoPE** | Same as v2: per-channel diagonal gate after a 16-channel block WHT, sequency roll `(1+3·layer) mod 16`; axial RoPE on normalized `(x/W, y/H)` coordinates. | `model.py` |
+| **Fast fixed-budget decode** | 3×3 local-max pool on centerness → **fixed `torch.topk(K=64)`** foveal + top-8 coarse → packed `[1,72,10]` candidates → tiny D2H → CPU threshold + **class-aware IoU micro-dedup** (0.55). No NMS over all boxes, no sorting of 8160 tiles. | `decode.py`, `fast.py` |
+| **CUDA Graphs** | Captures the entire forward (stem + spatial router + blocks + heads) **plus** 3×3 max-pool + top-k + candidate packing; only the `[1,72,10]` tensor leaves the graph. CPU does threshold, dedup, pixel scaling. | `fast.py`, `bench/bench_ui.py` |
+| **Temporal Delta-WHT cache** | Caches per-tile WHT features and tokens; a tile is re-transformed/re-projected iff mean $|Δ\text{pixel}| > τ$ **or** max $|Δ\text{pixel}| > τ_{max}$ (catches a cursor edge touching a few pixels). Backbone + heads + decode still run every frame. Optional `--frame-gate` reuses the previous frame's output when $<0.2\%$ of tiles changed. | `delta.py` |
 
-Architecture (byte-exact SVG): [`assets/fig_architecture.svg`](assets/fig_architecture.svg)
+Architecture SVG (regenerated by `scripts/make_figures.py`): [`assets/fig_architecture.svg`](assets/fig_architecture.svg)
 
-![FoveaWHT-UI v2 architecture](assets/fig_architecture.svg)
+![FoveaWHT-UI v3 architecture](assets/fig_architecture.svg)
 
-Model size: **1,582,477 parameters** (dim 192, 4 transformer blocks, 6 heads, MLP ratio 2, 16×16 tiles, 8×8 periphery). Checkpoint: `weights/ui_v2_best.pt` (epoch 10, 6.4 MB).
+Model size: **1,661,524 parameters** (dim 192, 4 blocks, 6 heads, MLP ratio 2, 16×16 tiles, 64 periphery tokens, coarse card head). Final checkpoint: `weights/ui_v3_best.pt` (v3r epoch 6, 6.4 MB); v2 checkpoint kept as `weights/ui_v2_best.pt`.
 
 ---
 
-## 2. Results (all measured, from the JSON files in `results/`)
+## 2. Measured results
 
 ### 2.1 Environments
 
 | | **RTX 5060 Ti 16 GB** (`rtx5060ti_*.json`) | **GTX 1650 4 GB** (`gtx1650_*.json`) |
 |---|---|---|
 | Compute capability | sm_120 (Blackwell) | sm_75 (Turing) |
-| Software | torch 2.7.1+cu128, CUDA 12.8, Triton 3.3.1 | torch 2.15.0, CUDA 13.4 |
-| Stem kernel | **Triton BF16** kernel (FP32 accumulate) | **torch FP32** reference (Triton BF16 needs sm_80+) |
-| Conditions | **Shared GPU**: a VLLM server held ~14.7 GB VRAM during the run → all timings are under contention | Local, exclusive GPU |
+| Software | torch 2.7.1+cu128, CUDA 12.8, Triton 3.3.1, Python 3.11, ultralytics 8.4.260 | torch 2.15.0, CUDA 13.4, Python 3.14 |
+| Stem kernel | **Triton BF16** (FP32 accumulate) | torch FP32 reference (no BF16 Triton on sm_75) |
+| Conditions | **Shared GPU**: a VLLM server held ~11–13 GB VRAM during the runs → timings include contention | Local, exclusive GPU |
 
-Validation split: 200 synthetic 1920×1080 screens, 4,550 boxes (22.75/img). Benchmark commands are recorded in `results/*_reproduce_log.json`.
+Synthetic validation split: 200 held-out 1920×1080 screens, 4,550 boxes (22.75/img: button 1277, input 384, icon 1083, text 931, card 875).
 
-### 2.2 Detection quality — `results/*_eval_val.json`
+### 2.2 Detection quality — synthetic val (`results/*_eval_val_v3*.json`)
 
-Score threshold 0.10 after 3×3 max-pool, mAP computed at IoUs 0.50:0.05:0.95 against pixel boxes.
+Score threshold 0.10 after local max-pool, COCO mAP on pixel boxes, box IoU 0.50:0.05:0.95.
 
 | Device / stem (inference) | mAP@50 | mAP@50–95 | button | input | icon | text | card | preds/img | eval time |
 |---|---|---|---|---|---|---|---|---|---|
-| GTX 1650 · torch FP32 | **0.6628** | 0.4684 | 0.845 | 0.652 | 0.933 | 0.677 | 0.207 | 27.46 | 12.4 s |
-| RTX 5060 Ti · Triton BF16 | **0.6620** | 0.4688 | 0.845 | 0.648 | 0.933 | 0.676 | 0.208 | 27.47 | 8.1 s |
+| GTX 1650 · torch FP32 | **0.7987** | 0.5744 | 0.8349 | 0.8459 | 0.9575 | 0.6929 | **0.6625** | 26.85 | 11.8 s |
+| RTX 5060 Ti · Triton BF16 | **0.7943** | 0.5721 | 0.8291 | 0.8320 | 0.9593 | 0.6930 | **0.6583** | 26.82 | 21.8 s |
+| RTX 5060 Ti · torch FP32 | **0.7991** | 0.5747 | 0.8341 | 0.8476 | 0.9575 | 0.6941 | **0.6620** | 26.89 | — |
+| *v2 reference (GTX 1650, FP32)* | *0.6628* | *0.4684* | *0.845* | *0.652* | *0.933* | *0.677* | *0.207* | *27.46* | *12.4 s* |
 
-Per-class AP50–95: button 0.493 / input 0.437 / icon 0.794 / text 0.470 / card 0.148 (GTX 1650); the Triton BF16 stem changes nothing beyond ±0.004.
+BF16 inference costs only ~0.004 mAP@50 vs FP32. The v3 upgrade improved synthetic mAP@50 by **+0.136** and card AP@50 by **3.2×**.
 
-**Threshold sweep (GTX 1650, IoU 0.50):**
+**Threshold sweep (RTX 5060 Ti BF16, IoU 0.50):**
 
 | centerness threshold | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 | 0.35 | 0.40 | 0.50 |
 |---|---|---|---|---|---|---|---|---|
-| mAP@50 | **0.6628** | 0.6209 | 0.5921 | 0.5764 | 0.5518 | 0.5227 | 0.4830 | 0.4049 |
-| predictions / image | 27.45 | 20.81 | 18.36 | 17.02 | 15.93 | 14.79 | 13.68 | 11.61 |
+| mAP@50 | **0.7943** | 0.7752 | 0.7569 | 0.7443 | 0.7299 | 0.7083 | 0.6494 | 0.5239 |
+| predictions / image | 26.82 | 23.05 | 20.73 | 19.48 | 18.54 | 17.84 | 16.76 | 14.46 |
 
-0.10 is the threshold used for all headline numbers; the demo renders at 0.30 because it keeps the overlay cleaner (`mAP@50` 0.552 at 15.9 boxes/img). Both the checkpoint and the threshold were chosen on this same val split — see Limitations.
+0.10 is used for the headline numbers; the demo renders at 0.30 for a cleaner overlay (0.7299 mAP@50 on val). Checkpoint and threshold were selected on this same synthetic val split — see Limitations.
 
-**Foveal router diagnostics** (`eval_val.json → router`, `router_oracle`):
+**Router diagnostics (`eval_val → router`, `router_oracle`):**
 
-| metric | GTX 1650 | RTX 5060 Ti |
+| metric | GTX 1650 FP32 | RTX 5060 Ti BF16 |
 |---|---|---|
 | UI tiles in val (`ui_mask` fraction of 8160) | 5.42% | 5.42% |
-| background tiles pruned | 98.23% | 98.24% |
-| **Top-M UI tile recall** (model) | **0.4103** | **0.4099** |
-| Top-M UI tile precision | 0.334 | 0.334 |
-| GT box centres covered by a selected tile (4550 boxes) | 54.9% | 54.9% |
-| Top-M UI tile recall, oracle ranking of the same router target / upper bound | 0.9276 / 0.9333 | 0.9276 / 0.9333 |
+| background tiles pruned | 97.61% | 97.49% |
+| **Top-M non-card UI tile recall** (model) | **0.5370** | **0.5353** |
+| Top-M UI tile precision | 0.4354 | 0.4339 |
+| GT box centres covered by a selected tile (4550 boxes) | 62.59% | 62.43% |
+| Oracle ranking of the same target / upper bound | 0.9276 / 0.9333 | 0.9276 / 0.9333 |
 
-### 2.3 Full-frame latency & CUDA Graphs — `results/*_bench_ui.json`
+The spatial router + ranking loss moved Top-M UI recall from **0.410 → 0.535** and box-centre coverage from 54.9% → 62.5%, and the card class went from 0.207 → 0.66 AP@50 — but the **0.75+ router target was not reached**. The oracle row shows the target itself is learnable at 0.928 with the same top-M budget; the 0.54 model is the bottleneck (see Limitations).
 
-Batch 1, FP32 backbone, uniform random [0,1] input, 40 iterations after warmup. `model` = CUDA-event time of the forward; `e2e` = wall-clock forward + decode + pixel scaling with `torch.cuda.synchronize()`; `FPS = 1000 / e2e median`. Peak VRAM = `torch.cuda.max_memory_allocated()`.
+### 2.3 Full-frame latency & CUDA Graphs — `results/*_bench_ui_v3.json`
 
-**RTX 5060 Ti 16 GB (Triton BF16 stem + FP32 backbone, shared GPU):**
+Batch 1, uniform random [0,1] input, median over timed iterations after warm-up (≥30 iterations; the JSON files record medians, not the iteration count). `model` = CUDA-event time of the forward; `e2e` = wall-clock input copy + forward + decode + D2H + CPU dedup + pixel scaling with `torch.cuda.synchronize()`. CUDA Graph captures forward + 3×3 max-pool + fixed top-k + candidate packing; CPU does threshold + class-aware IoU dedup. Peak VRAM = `torch.cuda.max_memory_allocated()`.
 
-| Res | tiles N | kept tokens | eager model | eager e2e | eager FPS | graph model | graph e2e | graph FPS | e2e speedup | peak VRAM eager → graph |
+**RTX 5060 Ti 16 GB (Triton BF16 + BF16 SDPA backbone, shared GPU):**
+
+| Res | tiles N | tokens | eager model | eager e2e | eager FPS | graph model | graph e2e | graph FPS | e2e / model speedup | peak VRAM eager → graph |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1920×1080 | 8160 | 576 | 14.81 ms | 16.90 ms | 59.2 | **5.01 ms** | **10.45 ms** | **95.7** | **1.62×** | 86.6 → 126.7 MB |
-| 2048×1080 | 8704 | 576 | 14.31 ms | 18.52 ms | 54.0 | **5.15 ms** | **10.10 ms** | **99.0** | **1.83×** | 106.8 → 140.4 MB |
-| 2048×2048 | 16384 | 576 | 14.84 ms | 17.25 ms | 58.0 | **8.35 ms** | **13.07 ms** | **76.5** | **1.32×** | 165.4 → 221.7 MB |
+| 1920×1080 | 8160 | 512+64 | 9.38 ms | 11.58 ms | 86.4 | **1.68 ms** | **2.24 ms** | **446.4** | **5.17× / 5.58×** | 76.1 → 116.1 MB |
+| 2048×1080 | 8704 | 512+64 | 9.01 ms | 11.69 ms | 85.5 | **1.75 ms** | **2.42 ms** | **413.2** | **4.83× / 5.15×** | 96.7 → 130.1 MB |
+| 2048×2048 | 16384 | 512+64 | 9.23 ms | 11.77 ms | 85.0 | **2.40 ms** | **3.10 ms** | **322.6** | **3.80× / 3.85×** | 166.0 → 222.1 MB |
 
-Graph replay vs eager: `max |Δ|` over centerness / box / class / click logits = **0.0** at all three resolutions (bit-identical), identical detection counts. Decode alone: 4.73 / 3.91 / 4.73 ms.
+- Graph replay vs eager: `max |Δ|` over centerness / box / class / click logits = **0.0** at all three resolutions; identical detection counts (59 / 60 / 55 on random input at K=64+8).
+- CPU decode (threshold + dedup + scale of 72 packed candidates): 0.286 / 0.284 / 0.283 ms. Eager decode on GPU before the graph change: 1.66 / 1.62 / 1.63 ms.
+- **2.24 ms e2e at 1920×1080** beats the 2.5–3 ms target and is **4.7× faster than v2's 10.45 ms** on the same GPU.
 
-**GTX 1650 4 GB (torch FP32 stem + FP32 backbone, exclusive):**
+**GTX 1650 4 GB (torch FP32, exclusive):**
 
-| Res | tiles N | kept tokens | eager model | eager e2e | eager FPS | graph model | graph e2e | graph FPS | e2e speedup | peak VRAM eager → graph |
+| Res | tiles N | tokens | eager model | eager e2e | eager FPS | graph model | graph e2e | graph FPS | e2e speedup | peak VRAM eager → graph |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1920×1080 | 8160 | 576 | 13.91 ms | **15.28 ms** | **65.4** | 13.59 ms | 15.73 ms | 63.6 | 0.97× | 158.2 → 182.4 MB |
-| 2048×1080 | 8704 | 576 | 14.16 ms | **15.75 ms** | **63.5** | 14.10 ms | 16.46 ms | 60.8 | 0.96× | 170.2 → 196.4 MB |
-| 2048×2048 | 16384 | 576 | 21.14 ms | **23.75 ms** | **42.1** | 22.08 ms | 24.33 ms | 41.1 | 0.98× | 254.3 → 302.5 MB |
+| 1920×1080 | 8160 | 512+64 | 13.74 ms | **14.87 ms** | **67.2** | 13.87 ms | 15.30 ms | 65.4 | 0.97× | 157.9 → 181.6 MB |
+| 2048×1080 | 8704 | 512+64 | 14.28 ms | **15.46 ms** | **64.7** | 14.51 ms | 15.99 ms | 62.5 | 0.97× | 167.4 → 192.8 MB |
+| 2048×2048 | 16384 | 512+64 | 23.88 ms | **24.65 ms** | **40.6** | 24.13 ms | 26.05 ms | 38.4 | 0.95× | 254.7 → 302.7 MB |
 
-Decode alone: 1.87 / 1.82 / 1.95 ms. `max |Δ|` = 0.0 here too.
+- CPU decode: 0.512 / 0.473 / 0.490 ms; max|Δ| = 0.0; detections 62 / 57 / 60.
+- CUDA Graphs remain a **no-win on the GTX 1650** (slightly slower e2e, +24–48 MB VRAM) and are kept on the fast path only for sm_80+ class GPUs.
 
-**Reading it honestly:** CUDA Graphs are a clear win on the 5060 Ti (model 1.8–3.0× faster, e2e 1.3–1.8×) and **no win on the GTX 1650** (both GPU-bound on FP32 and on a much slower host; replay e2e is 2–4% slower here, with +24–48 MB capture memory). Keeping the graph behind the bench path rather than always-on was deliberate.
+### 2.4 Temporal Delta-WHT cache — `results/*_delta_v3.json`
 
-### 2.4 Fused Triton BF16 stem — `results/*_stem_bench.json`
+Protocol: 90 live 1920×1080 frames composited from `assets/demo_screen.jpg` with a moving cursor and one click ripple (`foveawht_ui/scenes.py`), τ = 0.00025, τ_max = 0.02, score threshold 0.10, batch 1, eager path. Frame 0 cold (full stem, K = all tiles); the rest reuse cached tiles. 4-frame warmup before timing; cache reset so the timed stream starts cold. Means over all 90 frames; active-tile stats over warm frames 1–89.
 
-Batch 1 RGB float [0,1]; median CUDA-event time over 60 iterations; parity is Triton FP32-output vs torch FP32 reference.
-
-| Device | Res | torch FP32 | Triton BF16→FP32 out | Triton BF16→BF16 out | speedup (FP32 out) | parity max_abs / mean_abs / rel_l2 |
+| Device / stem | Full recompute mean (median) | Delta warm mean (median) | Speedup mean / warm | Active tiles warm median (p90, max) | Detection-mismatch frames (warm) | Last-frame max centre-logit Δ |
 |---|---|---|---|---|---|---|
-| RTX 5060 Ti | 1920×1080 | 3.230 ms | **0.271 ms** | 0.243 ms | **11.92×** | 0.01643 / 0.000528 / 0.002409 |
-| RTX 5060 Ti | 2048×1080 | 3.970 ms | **0.285 ms** | 0.223 ms | **13.93×** | 0.01658 / 0.000528 / 0.002406 |
-| RTX 5060 Ti | 2048×2048 | 8.331 ms | **0.246 ms** | 0.316 ms | **33.87×** | 0.01787 / 0.000529 / 0.002408 |
-| GTX 1650 | 1920×1080 | 5.930 ms | — (sm_75) | — | — | — |
-| GTX 1650 | 2048×1080 | 6.261 ms | — | — | — | — |
-| GTX 1650 | 2048×2048 | 10.833 ms | — | — | — | — |
+| GTX 1650 · torch FP32 | 16.08 ms (15.92) | **13.14 ms (13.00)** | **1.22× / 1.22×** | **8** (10, 32) → 0.098% | **0 / 90** | 1.5e-5 |
+| RTX 5060 Ti · Triton BF16 | 12.87 ms (12.08) | 13.13 ms (12.75) | **0.98× / 0.98×** | **8** (10, 32) → 0.098% | **25 / 90** | 0.249 |
 
-Batched patch WHT for the Δ cache (RTX 5060 Ti, 37 patches of 16×16): torch 0.512 ms → Triton 0.068 ms, max_abs 0.0129. The Triton kernel itself is stable at **0.22–0.34 ms**; the torch reference time on the shared 5060 Ti fluctuated between runs (2.1–3.2 ms at 1080p, i.e. 7–12× speedup depending on VLLM load), so treat the absolute torch number as noisy and the Triton number as the real one.
+**Frame gate (`--frame-gate`, `gate_frac = 0.002`, opt-in; off by default on sm_80+):**
 
-### 2.5 Temporal Delta-WHT cache — `results/*_delta.json`
+| Device | Gate mean (median) | Speedup mean / warm | Frames gated (of 90) | Detection-mismatch frames | Last-frame max centre-logit Δ |
+|---|---|---|---|---|---|
+| GTX 1650 FP32 | 6.42 ms (5.87) | 2.47× / 2.51× | 85 | **85 / 90** | **20.60** |
+| RTX 5060 Ti BF16 | 4.08 ms (3.37) | 3.16× / 3.26× | 85 | **89 / 90** | **15.62** |
 
-Protocol: 90 live 1920×1080 frames composited from `assets/demo_screen.jpg` with a moving cursor, one click ripple and a slide-in/out toast (`foveawht_ui/scenes.py`); τ = 0.00025, score threshold 0.10, batch 1, eager path (no CUDA Graph). Frame 0 is cold (full stem, K = 8160); the rest reuse cached tiles. A 4-frame warmup runs before timing and the cache is reset so the timed stream starts cold. Warmup + cold frame mean the 90-frame **mean** includes frame 0; medians are over all 90 frames.
+**Honest reading:**
+- The Delta cache is a **1.22× win only on the slow torch-FP32 stem** (GTX 1650). On the RTX 5060 Ti the Triton BF16 stem is ~0.27 ms, so diff/index overhead is larger than the saved stem work and Delta is **2% slower** than plain recompute (0.98×). It is therefore **off by default on sm_80+** and exposed only as a deliberate flag.
+- With τ_max added (fixing a real bug where a small bright cursor edge could fall below the tile-mean threshold), the GTX 1650 path is bit-stable in detections (0/90 mismatch, 1.5e-5 logit Δ). Under BF16 Triton, recomputing a small batch of changed tiles changes the batched projection GEMM shape, causing one-ULP feature differences and 25/90 frames with a differing detection list (max centre-logit Δ 0.249); this is a real BF16 non-determinism cost, not hidden.
+- The frame gate is **not lossless** on this live stream: 85 of 90 frames pass the <0.2% changed-tile test, yet cursor/ripple changes alter the detection set on 85–89 frames and the last-frame centre logit by 15.6–20.6. It is a deliberate accuracy-for-latency trade for near-static screens, not an exact acceleration, and is off by default on sm_80+.
 
-| Device / stem | Full recompute mean (median) | Delta warm mean (median) | Speedup (mean / warm) | Active tiles warm, median (max) | Detection-mismatch frames | Last-frame max centre-logit Δ |
-|---|---|---|---|---|---|---|
-| GTX 1650 · torch FP32 | 15.53 ms (15.14) | **12.73 ms (12.47)** | **1.22× / 1.22×** | **8** (32) → 0.10% | **0 / 90** | 2.5e-4 |
-| RTX 5060 Ti · Triton BF16 | 18.46 ms (17.91) | 19.84 ms (18.44) | **0.93× / 0.93×** | **8** (32) → 0.10% | **1 / 90** (warm) | 2.6e-4 |
+### 2.5 Real-world test split & YOLO baselines
 
-Active-tile fraction: median 0.098%, mean 1.22% (mean is dominated by the cold frame at 100%). Warm tiles transformed per frame: mean 9.0, median 8, max 32 out of 8160.
+**Real split generation (`synth/generate_real.py`, `data/real/test/`):** 350 live pages from 336 unique URLs across 37 domains (Wikipedia, GitHub, Hacker News, MDN, PyPI, framework docs, shadcn, Linear, Notion, Figma, Slack, Stripe, BBC, Coursera, etc.), rendered with Playwright at 1920×1080 and labelled with a DOM heuristic via `getBoundingClientRect()` (interactive/content element queries, not human-verified). 59 MB, **81.06 boxes/image** (10 min, 282 max): button 3963, input 221, icon 2656, text 20979, card 553. Labels are DOM-heuristic ground truth. The split was generated before v3 evaluation and **never used for training, checkpoint selection, router tuning, or threshold selection**.
 
-**Reading it honestly:** the cache almost eliminates stem work (8 of 8160 tiles per steady-state frame) and keeps detections identical on the 1650, but it only skips stem work — the backbone, head and decode still run every frame. On the GTX 1650, where the torch FP32 stem costs ~6 ms of ~15 ms, that is a 1.22× end-to-end win. On the 5060 Ti the Triton stem is only ~0.27 ms, so the diff/indexing/patch-launch overhead is larger than the saved stem work and Δ is **7% slower** than a plain recompute. The Delta card in the demo is therefore shown for what it measures on that device (GTX 1650: 15.1 ms → 12.5 ms), not as a claim about the 5060 Ti. One warm frame on the 5060 Ti differed from full recompute between a detection set at threshold 0.10; centre logits agree to 2.6e-4.
+**FoveaWHT-UI v3 on real test (`results/rtx5060ti_eval_real_v3.json`, Triton BF16):**
 
-### 2.6 Demo clip measurements — `demo_out/demo_metrics.json`
+| metric | value |
+|---|---|
+| mAP@50 / mAP@50–95 | **0.0022 / 0.0005** |
+| button / input / icon / text / card AP@50 | 0.0086 / 0.0000 / 0.0000 / 0.0013 / 0.0009 |
+| predictions per image (GT 81.06) | 34.03 (button 2932, input 1303, icon 132, text 3432, card 4112) |
+| router Top-M UI recall / precision (GT 28372 centre checks) | 0.2129 / 0.6481 |
+| router background prune / object centres selected | 0.9747 / 0.2845 |
+| oracle ranking of same real target / upper bound | 0.3595 / 0.3646 |
 
-450 frames, 15.0 s, 30 fps, 1920×1080, GTX 1650, torch FP32 stem, score ≥ 0.30, τ = 0.00025. Per-frame wall-clock, GPU-synchronised before and after (`TemporalDeltaCache.step + decode + scale_detections`):
+This is a **near-total synthetic→real transfer failure**, not a subtle drop. Diagnosis from the saved eval and a visual check on Wikipedia: the coarse head over-predicts large card boxes (4112 vs 553 GT), icon coverage is almost absent (132 predictions vs 2656 GT), and foveal text regression fails on dense real web typography (3432 predictions vs 20979 GT). The fixed 72-candidate cap is also below the mean 81 GT boxes/image on real pages. The router target itself is much harder on real pages (oracle UI recall 0.36 vs 0.93 synthetic).
+
+**Same-data baselines (`bench/bench_yolo.py`):** YOLOv8n and YOLO11n were fine-tuned from the standard pretrained checkpoints (`yolov8n.pt`, `yolo11n.pt`) on the **same synthetic train split** (2,000 images, 44,850 boxes; `synth/export_yolo.py` → `data/yolo`), evaluated on the same synthetic val split and the same real test split. YOLO requires imgsz to be a multiple of 32: **1080 was requested, 1088 used** (nearest ≥1080). Training on the RTX 5060 Ti: YOLOv8n 4 epochs, YOLO11n 12 epochs, batch 4, imgsz 1088. Latency is `model.predict()` wall-clock on a 1920×1080 RGB uint8 frame (letterbox + normalize + H2D + forward + NMS + postprocess), CUDA-synchronised; peak VRAM during the inference loop.
+
+| model | params | synth val mAP@50 / 50–95 | real test mAP@50 / 50–95 | 1920×1080 e2e median | peak VRAM |
+|---|---|---|---|---|---|
+| **YOLOv8n** (4 ep, `rtx5060ti_bench_yolov8n.json`) | 3,138,975 | **0.9892** / 0.8753 | **0.1012** / 0.0635 | 9.94 ms (100.6 FPS) | 67.1 MB |
+| **YOLO11n** (12 ep, `rtx5060ti_bench_yolo11n.json`) | 2,605,855 | **0.9952** / 0.9216 | **0.0902** / 0.0594 | 12.51 ms (79.9 FPS) | 101.7 MB |
+| **FoveaWHT-UI v3** (BF16 Triton, graph; `rtx5060ti_bench_ui_v3.json` / `eval_*_v3.json`) | **1,661,524** | 0.7943 / 0.5721 | **0.0022** / 0.0005 | **2.24 ms** (446.4 FPS) | 116.1 MB |
+
+**Real-test per-class AP@50** (same DOM-heuristic labels):
+
+| model | button | input | icon | text | card |
+|---|---|---|---|---|---|
+| YOLOv8n | 0.1795 | **0.1366** | **0.0495** | **0.0223** | **0.1181** |
+| YOLO11n | **0.1985** | 0.0888 | 0.0321 | 0.0174 | 0.1144 |
+| FoveaWHT-UI v3 | 0.0086 | 0.0000 | 0.0000 | 0.0013 | 0.0009 |
+
+Reading: pretrained COCO-initialised YOLO baselines fit the synthetic layout families almost perfectly (0.99 val mAP@50) and still drop to **~0.09–0.10 mAP@50 on the real split** (a 10× domain gap). FoveaWHT-UI v3 (trained only on synthetic data: v2 from scratch, v3 fine-tuned from v2) reaches 0.794 (BF16) on synthetic val and **0.0022** on real — 41–46× below YOLO on the real split while being ~4.4–5.6× faster at inference and ~1.6–1.9× smaller. The real split is therefore genuinely hard for everything trained only on synthetic layouts; Fovea's architecture/domain-gap failure is much larger than YOLO's.
+
+**Protocol notes:** YOLO mAP comes from `ultralytics val()` at imgsz 1088 (conf 0.001, iou 0.7 — ultralytics defaults); YOLO e2e latency is `model.predict()` on a random 1920×1080 uint8 frame at conf 0.10/iou 0.55, which yields **0 detections** (NMS/postprocess cost is minimal in that measurement — the live-frame §2.7 measurement with 29 detections is 13.52 ms median for YOLO11n). Peak VRAM is inference-loop `torch.cuda.max_memory_allocated`, not training. YOLO weights are not shipped (they are standard pretrained init fine-tuned by the commands in §4).
+
+### 2.6 Demo clip measurements — `demo_out/v3_demo_metrics.json`
+
+450 frames, 15.0 s, 30 fps, 1920×1080, GTX 1650, torch FP32 stem, score ≥ 0.30, τ = 0.00025, τ_max = 0.02, Delta mode on (backbone every frame). Per-frame wall-clock with `torch.cuda.synchronize()` around `DeltaCache.step + decode + scale_detections`:
 
 | metric | median | p90 | min | max |
 |---|---|---|---|---|
-| frame latency | **13.61 ms** | 16.03 ms | 11.57 ms | 104.02 ms |
-| active Δ tiles (warm frames 1–449) | 8 (0.098%) | 10 (0.123%) | 0 | 132 (1.62%) |
-| detections / frame | 26 | — | 23 | 29 |
+| frame latency (all 450) | **14.12 ms** | 15.92 ms | 12.56 ms | 86.54 ms |
+| active Δ tiles (warm frames 1–449) | **8 (0.098%)** | 10 (0.123%) | 0 | 131 (1.61%) |
+| detections / frame | 23 | 24 | 21 | 25 |
 
-Frame 0 is the cold full stem (28.3 ms) and frame 1 is 104 ms — first use of the delta patch path lets the allocator/kernel warm up; the sparkline shows both. Steady-state median is 13.6 ms, and the delta card's "full 15 ms → Δ 12.5 ms" comes from the GTX 1650 `delta.json` medians. Static single-image demo: `demo_out/demo_screen_overlay.png` + `demo_out/demo_screen_result.json` (27 detections at 0.30, 15.3 ms warmed single-frame model+decode+scale).
+Frame 0 is the cold full stem (15.83 ms); frame 1 (86.54 ms) is the first delta-patch call where the allocator/kernel warms up. The delta card's "full 15.9 → Δ 13.0 ms" comes from the GTX 1650 `gtx1650_delta_v3.json` medians. The per-frame HUD number is the measured wall-clock of that frame (EMA 0.82 on the card, raw samples in the sparkline).
+
+### 2.7 Split-screen YOLO vs FoveaWHT-UI v3 clip
+
+450 frames of the split-screen clip: left = **YOLO11n** (`runs/detect/runs/yolo11n_v3/weights/best.pt`, imgsz 1088, conf 0.25, IoU 0.55), right = **FoveaWHT-UI v3** (BF16 Triton + CUDA Graph + in-graph Top-K, score 0.30, dedup IoU 0.55). Both run frame-by-frame on the same live 1920×1080 stream (`assets/demo_screen.jpg` + moving cursor + click ripple) on the RTX 5060 Ti (shared with VLLM), measured wall-clock with `torch.cuda.synchronize()` before/after each model (`results/split_demo_infer.json`, `demo_out/v3_split_yolo_vs_foveawht_metrics.json`):
+
+![Split-screen YOLO11n vs FoveaWHT-UI v3](demo_out/v3_split_yolo_vs_foveawht_poster.png)
+
+*Clip: [`demo_out/v3_split_yolo_vs_foveawht.mp4`](demo_out/v3_split_yolo_vs_foveawht.mp4) · 1920×1080 · 30 fps · 15.0 s · 1.4 MB · GIF preview: [`demo_out/v3_split_yolo_vs_foveawht.gif`](demo_out/v3_split_yolo_vs_foveawht.gif) (12 fps, 3.7 MB).*
+
+| metric (450 frames, 15.0 s) | YOLO11n (imgsz 1088, conf 0.25) | FoveaWHT-UI v3 (BF16, score 0.30) |
+|---|---|---|
+| median frame wall-clock | 13.52 ms | **2.52 ms** |
+| mean / p90 / min / max | 13.77 / 14.64 / 12.72 / 19.71 ms | 2.73 / 3.07 / 2.40 / 17.45 ms (max = frame 0 cold graph/capture) |
+| detections / frame (median, min–max) | 29 (29–30) | 24 (23–26) |
+| median per-class detections (button / input / icon / text / card) | 12 / 1 / 7 / 5 / 4 | 9 / 1 / 7 / 4 / 3 |
+
+FoveaWHT-UI v3 is **5.37× faster by median** (5.33× median of per-frame ratios, 5.05× by mean) than YOLO11n on the same live frames; the 2.52 ms live median matches the 2.24 ms random-input benchmark in §2.3 (plus contention/frame-stream overhead). Both detect the synthetic demo screen well; the table in the clip's middle card uses the saved benchmark JSONs above.
+
+Note: `scripts/infer_split_frames.py` was run with `--fovea-weights weights/ui_v3_best.pt` (the same v3r checkpoint); at that time the remote copy still held optimizer state, which does not affect inference.
 
 ---
 
@@ -148,12 +210,12 @@ Frame 0 is the cold full stem (28.3 ms) and frame 1 is 104 ms — first use of t
 
 ![Training curves](assets/fig_training.svg)
 
-- **Data — synthetic only, DOM-grounded.** 2,000 train + 200 val 1920×1080 screens generated by `synth/generate_screens.py`: 8 randomized HTML/CSS layout families (dashboard, music, ide, settings, modal, landing, chat, shop) rendered in headless Chromium; boxes/click points come from `getBoundingClientRect()` on tagged elements, not hand labels. Train: 44,850 boxes (22.43/img); val: 4,550 boxes (22.75/img; button 1277, input 384, icon 1083, text 931, card 875).
-- **From scratch, GTX 1650, FP32, full 1920×1080, batch 4, ~33 min total** (29.6 min train + 3.8 min validation):
-  - **Stage 1** — 5 epochs of a cosine schedule (stopped at epoch 5, best mAP@50 0.3856). `results/train_log.jsonl`, checkpoint `weights/ui_v2_stage1.pt`.
-  - **Stage 2** — warm start from the stage-1 epoch-5 weights with a **fresh router**, router LR ×6 and router BCE weight ×1.5, 10 epochs; val mAP@50 rises 0.52 → 0.66. `results/train_log_stage2.jsonl`, final checkpoint `weights/ui_v2_best.pt` (epoch 10; checkpoint metrics mAP@50 0.6623 / mAP@50–95 0.4681).
-  - Figures are plotted directly from those two logs (`scripts/make_figures.py`); stage boundary at epoch 5/6.
-- The stage-2 router restart improved *detection* (mAP@50 0.386 → 0.662) far more than routing: Top-M UI recall was 0.36 at the end of stage 1 and 0.41 after stage 2. The router is the weakest link of the model; see Limitations.
+- **Data — synthetic only, DOM-grounded.** 2,000 train + 200 val 1920×1080 screens from `synth/generate_screens.py` (8 randomized HTML/CSS layout families rendered in headless Chromium; boxes/click points from `getBoundingClientRect()` on tagged elements). Train: 44,850 boxes (22.43/img); val: 4,550 boxes (22.75/img).
+- **v3 is a continuation of v2, not a from-scratch retrain.** Starting from the v2 epoch-10 checkpoint (`weights/ui_v2_best.pt`) on the RTX 5060 Ti (shared with VLLM), 51–68 s/epoch training plus ~5 s validation:
+  - **Stage v3** — 8 epochs, spatial router introduced and **router reset** (`--reset-router`), coarse card head added (`--coarse-head --router-kind spatial --dim 192 --depth 4 --heads 6`), cosine LR. Val mAP@50 rises 0.5718 → **0.7343** (mAP@50–95 0.3563 → 0.5218); card AP@50 0.274 → 0.645; router recall 0.385 → 0.492. Log: `results/train_log_v3.jsonl`.
+  - **Stage v3r** — fine-tune all weights 6 epochs from v3 epoch 8 (`--init-from weights/ui_v3_best.pt --lr 1.5e-4 --warmup 50 --router-lr-scale 6.0 --router-loss-weight 2.0 --router-rank-weight 0.35 --router-margin 1.25`). Val mAP@50 0.7547 → **0.7991** (mAP@50–95 0.5168 → 0.5747); card 0.6145 → 0.6619; router recall 0.5259 → 0.5371. Log: `results/train_log_v3_final.jsonl`. This final checkpoint is `weights/ui_v3_best.pt` (epoch 6, 6.4 MB, optimizer state stripped).
+  - Figures are generated from those two logs by `scripts/make_figures.py`; the dashed boundary is the v3 → v3r stage split.
+- **Router restart note:** as in v2, resetting the router and retraining it with the spatial context + ranking objective helped routing (+0.10 recall over v2) but the target of 0.75+ was not reached; the best logged checkpoint is epoch 6 of v3r.
 
 ---
 
@@ -164,58 +226,81 @@ git clone https://github.com/0Moon-Light/foveawht-ui.git
 cd foveawht-ui
 pip install -r requirements.txt          # torch, torchvision, numpy, pillow, triton (Linux), pytest, playwright
 
-python -m pytest -q                      # 13 tests
-python demo.py --image assets/demo_screen.jpg          # overlay PNG + Set-of-Mark JSON
-python demo.py --video --gif --full-ms 15.1 --delta-ms 12.5   # 15 s 1080p30 clip (~2.5 min on GTX 1650)
-python reproduce_bench.py --tag mygpu --kernel triton  # RTX 20xx+ ; use --kernel torch on GTX 16xx
+python -m pytest -q                      # 19 tests
+python demo.py --image assets/demo_screen.jpg --weights weights/ui_v3_best.pt
+python demo.py --video --gif --weights weights/ui_v3_best.pt \
+    --delta-mode on --score-thr 0.30 --full-ms 15.9 --delta-ms 13.0 \
+    --out demo_out/v3_demo.mp4            # 15 s 1080p30
+python reproduce_bench.py --tag mygpu --weights weights/ui_v3_best.pt \
+    --kernel triton --precision bf16     # RTX 20xx+; use --kernel torch --precision fp32 on GTX 16xx
 ```
 
-`reproduce_bench.py` runs `bench/bench_stem.py` → `bench/bench_ui.py` → `bench/bench_delta.py` → `bench/eval.py` and writes `results/<tag>_{stem_bench,bench_ui,delta,eval_val,reproduce_log}.json`. It takes ~40–50 s on both tested GPUs. `--kernel auto` picks Triton on sm_80+ and the torch reference elsewhere; `--only eval` runs a single step.
+`reproduce_bench.py` runs `bench/bench_stem.py` → `bench/bench_ui.py` → `bench/bench_delta.py` → `bench/eval.py` (synthetic val + real test if `data/real/test/labels.jsonl` exists) → `bench/bench_yolo.py` (for any existing `--yolo-weights`, evaluate on `data/yolo/data.yaml` + `data/yolo/real.yaml`), writing `results/<tag>_*.json`. `--kernel auto` picks Triton on sm_80+ and torch elsewhere; `--only eval,real` runs selected steps. To include YOLO baselines pass `--yolo-weights runs/detect/runs/yolo11n_v3/weights/best.pt,runs/detect/runs/yolov8n_v3/weights/best.pt` (the defaults `weights/yolov8n_best.pt,weights/yolo11n_best.pt` are skipped if absent).
 
-**Training data** is not shipped in full (train split is 187 MB). The val split (200 images, 19 MB) is included so `eval` reproduces out of the box; regenerate the full dataset with Playwright installed:
+**Training data.** The synthetic train split (187 MB) is not shipped; the synthetic val split (200 images, 19 MB) and the real test split (350 images, 59 MB, DOM-heuristic labels) are included in `data/`. Regenerate data with Playwright (`CHROME_PATH` may be required):
 
 ```bash
 python synth/generate_screens.py --n-train 2000 --n-val 200 --out data/synth
-python scripts/train.py --data data/synth --epochs 5 --batch-size 4 --workers 4 --out weights/stage1.pt
-python scripts/train.py --data data/synth --epochs 10 --init-from weights/stage1.pt \
-    --reset-router --router-lr-scale 6.0 --router-loss-weight 1.5 --batch-size 4 --workers 4 \
-    --out weights/best.pt
-```
+python synth/generate_real.py --out data/real            # 350 pages, 336 URLs, 37 domains
+python synth/export_yolo.py --data data/synth --real-data data/real --out data/yolo
 
-`demo_app.py` is an optional Gradio single-image / upload UI (requires `gradio`, not in `requirements.txt`). Static overlay rendering lives in `foveawht_ui/viz.py`; the 15 s clip is drawn by `scripts/make_demo.py`.
+# v3 from the shipped v2 checkpoint (or --init-from "" for from-scratch)
+python scripts/train.py --data data/synth --init-from weights/ui_v2_best.pt --reset-router \
+    --router-kind spatial --coarse-head --dim 192 --depth 4 --heads 6 \
+    --epochs 8 --batch-size 4 --workers 4 --out weights/v3_stage.pt --log results/train_log_v3.jsonl
+python scripts/train.py --data data/synth --init-from weights/v3_stage.pt \
+    --router-kind spatial --coarse-head --dim 192 --depth 4 --heads 6 \
+    --epochs 6 --lr 1.5e-4 --warmup 50 --router-lr-scale 6.0 --router-loss-weight 2.0 \
+    --router-rank-weight 0.35 --router-margin 1.25 --batch-size 4 --workers 4 \
+    --out weights/ui_v3_best.pt --log results/train_log_v3_final.jsonl
+
+# YOLO baselines on the same exported splits (requires ultralytics; RTX 5060 Ti used above).
+# Observed output path on this box: runs/detect/runs/<name>/weights/best.pt (adjust to your ultralytics layout).
+yolo detect train model=yolov8n.pt data=data/yolo/data.yaml imgsz=1088 epochs=4 batch=4 workers=4 project=runs name=yolov8n_v3
+yolo detect train model=yolo11n.pt data=data/yolo/data.yaml imgsz=1088 epochs=12 batch=4 workers=4 project=runs name=yolo11n_v3
+python bench/bench_yolo.py --weights runs/detect/runs/yolo11n_v3/weights/best.pt --imgsz 1088 \
+    --data data/yolo/data.yaml --real-yaml data/yolo/real.yaml \
+    --out results/rtx5060ti_bench_yolo11n.json
+python bench/bench_yolo.py --weights runs/detect/runs/yolov8n_v3/weights/best.pt --imgsz 1088 \
+    --data data/yolo/data.yaml --real-yaml data/yolo/real.yaml \
+    --out results/rtx5060ti_bench_yolov8n.json
+
+# split-screen demo (run inference on the GPU, render anywhere with ffmpeg)
+python scripts/infer_split_frames.py --yolo-weights runs/detect/runs/yolo11n_v3/weights/best.pt \
+    --fovea-weights weights/ui_v3_best.pt --frames 450 --out results/split_demo_infer.json
+python scripts/make_split_demo.py --infer-json results/split_demo_infer.json --gif
+```
 
 ### Repository layout
 
 ```
-foveawht_ui/      model, stem (Triton + torch WHT), targets, losses, decode, delta, data, metrics, infer, viz, scenes
-bench/            bench_stem.py, bench_ui.py, bench_delta.py, eval.py
-scripts/          train.py, make_demo.py (15 s clip renderer), make_figures.py
-synth/            generate_screens.py (DOM-grounded synthetic UI generator)
-tests/            13 pytest tests (Hadamard/WHT kernels, Triton parity, stem padding/DC-only, route budget, shapes, backward, decode, targets, GIoU, losses, delta cache parity)
-weights/          ui_v2_best.pt (epoch 10), ui_v2_stage1.pt
-results/          raw JSON/JSONL outputs of every number in this README
+foveawht_ui/      model, stem (Triton + torch WHT), targets, losses, decode (pool_topk + dedup), fast (CUDA Graph runner),
+                  delta, data, metrics, infer, viz, scenes
+bench/            bench_stem.py, bench_ui.py, bench_delta.py, eval.py, bench_yolo.py
+scripts/          train.py, make_demo.py (15 s clip), make_split_demo.py, infer_split_frames.py, make_figures.py
+synth/            generate_screens.py (synthetic UI), generate_real.py (Playwright real pages), export_yolo.py
+tests/            19 pytest tests (WHT parity, routing, sparse top-k, class-aware dedup, spatial router/coarse grads,
+                  router focal/ranking, delta cache/tile max threshold/frame gate, losses, targets, ...)
+weights/          ui_v3_best.pt (v3r epoch 6, final), ui_v2_best.pt + ui_v2_stage1.pt (v2 checkpoints)
+data/             synth/val (200), real/test (350 pages + DOM-heuristic labels)
+results/          raw JSON/JSONL outputs of every number in this README (v2 and v3)
 assets/           demo_screen.jpg, fig_architecture.svg, fig_training.svg/.png
-demo_out/         demo.mp4, demo.gif, poster + stills, demo_metrics.json, single-image overlay + JSON
+demo_out/         v3_demo.mp4/.gif/poster/stills/metrics.json, v3 split-screen clip, v2 demo artifacts
 ```
 
 ---
 
 ## 5. Limitations (please read)
 
-- **Synthetic-only evaluation.** All mAP numbers are on 200 held-out synthetic Chromium-rendered screens from the same 8 layout generators as training. There is **no real-world UI evaluation**, no mobile/desktop-native screens and no test split beyond val. Treat 0.66 mAP@50 as a proof of the architecture, not a production accuracy claim.
-- **Checkpoint and threshold selection share the val split.** Epoch selection and the 0.10 threshold were both chosen by looking at val, so headline numbers are mildly optimistic (threshold 0.10 vs 0.30 costs ~0.11 mAP@50).
-- **The router is weak.** Top-M UI tile recall is **0.41** (precision 0.33) against an oracle ranking of the same target at 0.93; only 55% of GT box centres are covered. The backbone tolerates it because the 512 foveal tokens still overlap most objects, but a better router is the clearest path to gains. Frozen-feature probes and multi-scale context variants did not lift BCE meaningfully, so the current router is what it is.
-- **Class imbalance.** `card` AP@50 is 0.21 (large, nested boxes on a coarse 16-px grid); `icon` is 0.93. `button`/`input` are 0.84/0.65.
-- **NMS-free decode leaves duplicates.** The 3×3 local max-pool only suppresses peaks within one 16-px tile of a stronger peak, so wide buttons can produce neighbouring boxes (27.5 predictions/image vs 22.75 GT; visible as doubled labels in the demo overlay around "Play all").
-- **Hardware caveats.**
-  - GTX 1650 cannot run BF16 Triton (needs sm_80+), so it always uses the torch FP32 stem; it is **not** a fair latency picture of the Triton stem.
-  - The RTX 5060 Ti was shared with a VLLM server (~14.7 GB VRAM) during all measurements, so its absolute latencies (and the torch reference stem times) are noisy and include contention; across runs eager 1080p model time ranged roughly 12–15 ms. Triton kernel times (0.22–0.34 ms) were stable.
-  - The demo video was rendered on the GTX 1650, not the 5060 Ti (the remote machine lacks ffmpeg/fonts). Its "12.9 ms" card is a 1650 torch-stem number.
-  - `bench_ui` uses uniform random inputs, which yield 122–157 detections at threshold 0.10 (more than the ~27 on a real screen), so decode/e2e wall-clock there overstates CPU JSON-shaping cost relative to the demo.
-- **CUDA Graph trade-off is device-dependent.** Big win on the 5060 Ti (e2e 1.62× at 1080p), no win and slightly negative e2e on the GTX 1650 (0.96–0.98×), at the cost of +24–48 MB VRAM.
-- **Temporal Delta-WHT only accelerates the stem.** Backbone, head and decode run every frame with the full refreshed 576-token grid. It is a 1.22× win on the 1650 (torch FP32 stem) and a 0.93× net loss on the 5060 Ti (Triton stem is 0.27 ms). It also requires a full-screen tensor comparison each frame and batch size 1; BF16 stem rounding caused 1 of 90 frames on the 5060 Ti to differ in the detection list (centre logits within 2.6e-4).
-- **Single-frame model.** No temporal tracking or smoothing across frames; every frame is decoded independently. No task-success evaluation for click points.
-- **No external baselines were measured.** No OmniParser/VLM/other detector was run on this data, so no latency or accuracy comparison to other systems is claimed.
+- **Router target missed.** Top-M non-card UI recall is **0.537** (precision 0.435, object centres covered 62.6%) against the v3 goal of 0.75+; oracle ranking of the same target is 0.928, so the loss/architecture is the bottleneck, not the target definition. 512 of 8160 tiles remains the hard capacity limit at 1080p.
+- **Real-world transfer fails.** On 350 held-out live pages (DOM-heuristic labels, never used for training/selection) v3 gets **mAP@50 0.0022**. The model was trained only on 8 synthetic layout families at a fixed 1920×1080 scale; coarse card boxes dominate predictions, icons are missed, dense real typography breaks text regression, and the 72-candidate cap is below the 81 boxes/image average. The synthetic val score (0.799) is therefore an architecture/synthetic-domain result, not a production UI-perception claim. YOLO baselines trained on the same synthetic data show how much of the gap is domain gap vs FoveaWHT inductive bias (§2.5).
+- **Real labels are heuristic.** `data/real/test` boxes come from DOM queries + `getBoundingClientRect()`, not human annotation; card/text/icon definitions are approximations (e.g. text elements only, nested buttons/cards, invisible elements filtered heuristically).
+- **Candidate cap.** `K=64` foveal + `8` coarse = 72 candidates maximum. Synthetic images average 22.75 GT boxes, real pages average 81 (max 282). Tuning K on real was not done because the real split is held-out; dense pages are structurally under-served.
+- **BF16 Delta non-determinism.** The Delta cache is bit-stable on torch FP32 (0/90 detection mismatches) but on Triton BF16 small batch projection differences cause 25/90 frames with a differing detection set (max centre-logit Δ 0.249). The optional frame gate is **not lossless** (85–89/90 mismatch frames on the live cursor stream) and is off by default.
+- **Hardware / contention caveats.** The RTX 5060 Ti was shared with a VLLM server using ~11–13 GB VRAM during all benchmarks; absolute latencies include that contention (graphs still reach 2.24 ms e2e). The GTX 1650 cannot run BF16 Triton (sm_75) and uses torch FP32; CUDA Graphs are slightly slower there. The 15 s demo clip was rendered on the GTX 1650, not the 5060 Ti.
+- **Validation-selected checkpoint and threshold.** Checkpoint selection (v3r epoch 6) and threshold 0.10 were chosen on the synthetic val split; the real split was untouched until final evaluation. The 0.10 threshold vs 0.30 costs ~0.06 mAP@50 on val.
+- **Single-frame model.** No temporal tracking/smoothing and no task-success evaluation for predicted click points. `bench_ui` uses random inputs (59–60 detections at threshold 0.10), so its decode/CPU share is not the real-screen distribution.
+- **Baselines are same-data YOLO only.** No other external UI detector/VLM was measured; YOLO numbers are from pretrained COCO init fine-tuned on the same synthetic 2,000 images at imgsz 1088 (1080 requested).
 
 ---
 

@@ -170,6 +170,8 @@ def triton_bf16_supported(device=None) -> bool:
     if not (HAS_TRITON and torch.cuda.is_available()):
         return False
     dev = torch.device(device or "cuda")
+    if dev.type != "cuda":
+        return False
     major, _ = torch.cuda.get_device_capability(dev)
     return major >= 8  # BF16 tl.dot tensor cores (Ampere/Hopper/Blackwell)
 

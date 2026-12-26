@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "label": "RTX 5060 Ti YOLOv8n",
+    "weights": "runs/detect/runs/yolov8n_v3/weights/best.pt",
+    "imgsz": 1088,
+    "requested_imgsz": 1080,
+    "imgsz_note": "YOLO requires a multiple of max stride 32; 1088 is the nearest >=1080 value",
+    "n_params": 3138975,
+    "device": "NVIDIA GeForce RTX 5060 Ti",
+    "torch": "2.7.1+cu128",
+    "python": "3.11.13",
+    "conf": 0.1,
+    "iou": 0.55,
+    "protocol": "ultralytics val() at imgsz; e2e = model.predict(...) wall time on a 1920x1080 RGB uint8 frame (letterbox+normalize+H2D+forward+NMS+postprocess), CUDA synced; peak = torch.cuda.max_memory_allocated after warmup",
+    "ultralytics": "8.4.260"
+  },
+  "results": {
+    "synth_val": {
+      "mAP50": 0.9892,
+      "mAP50_95": 0.8753,
+      "per_class": {
+        "button": {
+          "AP50": 0.9888,
+          "AP50_95": 0.937
+        },
+        "input": {
+          "AP50": 0.9994,
+          "AP50_95": 0.9481
+        },
+        "icon": {
+          "AP50": 1.0,
+          "AP50_95": 0.8126
+        },
+        "text": {
+          "AP50": 0.9613,
+          "AP50_95": 0.7444
+        },
+        "card": {
+          "AP50": 0.9963,
+          "AP50_95": 0.9343
+        }
+      }
+    },
+    "real_test": {
+      "mAP50": 0.1012,
+      "mAP50_95": 0.0635,
+      "per_class": {
+        "button": {
+          "AP50": 0.1795,
+          "AP50_95": 0.1306
+        },
+        "input": {
+          "AP50": 0.1366,
+          "AP50_95": 0.0816
+        },
+        "icon": {
+          "AP50": 0.0495,
+          "AP50_95": 0.0246
+        },
+        "text": {
+          "AP50": 0.0223,
+          "AP50_95": 0.0087
+        },
+        "card": {
+          "AP50": 0.1181,
+          "AP50_95": 0.0722
+        }
+      }
+    },
+    "inference": {
+      "median_ms": 9.94,
+      "mean_ms": 9.98,
+      "p90_ms": 10.18,
+      "min_ms": 9.57,
+      "fps": 100.6,
+      "dets_per_frame": 0,
+      "peak_vram_mb": 67.1
+    }
+  }
+}

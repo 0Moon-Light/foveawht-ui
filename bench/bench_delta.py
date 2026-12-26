@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Temporal Delta-WHT live-screen benchmark.
+"""Temporal Delta-WHT live-screen benchmark (stem delta + optional frame gate).
 
-Builds a real moving-cursor frame stream from a 1920x1080 screen, runs:
-  * full recompute (stem + router + backbone + head + decode) each frame
-  * TemporalDeltaCache (only changed 16x16 tiles re-WHT'd; backbone + decode)
-and reports active-tile fraction, per-frame latency and detection parity.
+Builds a real moving-cursor/toast frame stream from a 1920x1080 screen and runs:
+  * full recompute (stem + router + backbone + heads + fast decode),
+  * TemporalDeltaCache (only changed 16x16 tiles re-WHT'd; backbone every frame),
+  * TemporalDeltaCache + frame gate (reuse previous output when changed tiles
+    are below gate_frac, e.g. cursor movement only).
+All paths use the fast fixed-Top-K decoder (`pool_topk` + CPU micro-dedup).
 """
 from __future__ import annotations
 
@@ -20,7 +22,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from foveawht_ui.decode import decode, scale_detections  # noqa: E402
+from foveawht_ui.decode import decode_candidates, pool_topk, scale_detections  # noqa: E402
 from foveawht_ui.delta import TemporalDeltaCache  # noqa: E402
 from foveawht_ui.infer import image_to_tensor, load_model  # noqa: E402
 from foveawht_ui.scenes import make_live_frames  # noqa: E402
@@ -36,7 +38,8 @@ def stats(vals):
 
 
 def det_sig(dets):
-    return [(d["type"], tuple(d["box"])) for d in dets]
+    # dedup/order independent detection signature
+    return sorted((d["type"], tuple(d["box"])) for d in dets)
 
 
 @torch.no_grad()
@@ -44,19 +47,29 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--weights", default="weights/ui_v2_best.pt")
     ap.add_argument("--kernel", default="auto")
-    ap.add_argument("--image", default="data/synth/val/images/000000.jpg")
-    ap.add_argument("--frames", type=int, default=45)
+    ap.add_argument("--precision", default="auto", choices=["auto", "fp32", "bf16"])
+    ap.add_argument("--image", default="assets/demo_screen.jpg")
+    ap.add_argument("--frames", type=int, default=90)
     ap.add_argument("--tau", type=float, default=0.00025)
+    ap.add_argument("--tau-max", type=float, default=0.02)
+    ap.add_argument("--gate-frac", type=float, default=0.002)
+    ap.add_argument("--no-gate", action="store_true")
     ap.add_argument("--path", default="sweep", choices=["sweep", "hover"])
     ap.add_argument("--det-thr", type=float, default=0.10)
+    ap.add_argument("--topk", type=int, default=64)
+    ap.add_argument("--coarse-k", type=int, default=8)
+    ap.add_argument("--dedup-iou", type=float, default=0.55)
     ap.add_argument("--out", default="results/delta.json")
     ap.add_argument("--label", default="")
     args = ap.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model, cfg, ck = load_model(ROOT / args.weights if not Path(args.weights).is_absolute() else args.weights,
-                                stem_kernel=args.kernel, device=device)
+                                stem_kernel=args.kernel, device=device, precision=args.precision)
     model.eval()
+    precision = getattr(model, "_precision", "fp32")
+    coarse = bool(getattr(cfg, "coarse_head", False))
+    ck_k = args.coarse_k if coarse else 0
     img_path = ROOT / args.image if not Path(args.image).is_absolute() else Path(args.image)
     base = Image.open(img_path).convert("RGB")
     W, H = base.size
@@ -64,13 +77,16 @@ def main():
     frames = [f for f, _, _ in make_live_frames(base, n_frames=args.frames, path=args.path, click_at=0.7)]
     xs = [image_to_tensor(f, device) for f in frames]
 
-    # ---- warmup + full recompute sequence
+    def fast_dets(out):
+        cand = pool_topk(out, k=args.topk, coarse_k=ck_k)
+        raw = decode_candidates(cand[0].detach().cpu().numpy(), score_thr=args.det_thr, dedup_iou=args.dedup_iou)
+        return scale_detections(raw, H, W, ph, pw, score_thr=0.0)
+
     def full_run(x):
         out = model(x)
-        raw = decode(out, score_thr=args.det_thr)
-        dets = scale_detections(raw[0], H, W, ph, pw, score_thr=0.0)
-        return dets, out
+        return fast_dets(out), out
 
+    # ---- warmup + full recompute sequence
     for _ in range(2):
         full_run(xs[0])
     torch.cuda.synchronize()
@@ -84,49 +100,53 @@ def main():
         full_t.append(time.perf_counter() - t0)
         full_dets.append(det_sig(dets))
 
-    # ---- delta cache sequence (start cold, then delta)
-    cache = TemporalDeltaCache(model, tau=args.tau)
-    # warm the cold stem AND the incremental patch-WHT kernel (Triton JIT /
-    # allocator) on the first frames, then reset so the timed stream starts cold
-    for x in xs[:4]:
-        cache.step(x, full=False)
-        decode(cache.last_out, score_thr=args.det_thr)
-    torch.cuda.synchronize()
-    cache.reset()
-
-    delta_t, delta_dets, active_fracs, active_tiles = [], [], [], []
-    for x in xs:
+    def run_delta(frame_gate: bool):
+        cache = TemporalDeltaCache(model, tau=args.tau, tau_max=args.tau_max,
+                                   frame_gate=frame_gate, gate_frac=args.gate_frac)
+        # warm the cold stem AND the incremental patch-WHT kernel, then reset so the
+        # timed stream starts cold (frame 0 = full stem)
+        for x in xs[:4]:
+            cache.step(x, full=False)
+            fast_dets(cache.last_out)
         torch.cuda.synchronize()
-        t0 = time.perf_counter()
-        out, info = cache.step(x, full=False)
-        raw = decode(out, score_thr=args.det_thr)
-        dets = scale_detections(raw[0], H, W, ph, pw, score_thr=0.0)
-        torch.cuda.synchronize()
-        delta_t.append(time.perf_counter() - t0)
-        delta_dets.append(det_sig(dets))
-        active_fracs.append(float(info["active_frac"]))
-        active_tiles.append(int(info["active_tiles"]))
+        cache.reset()
+        times, sigs, active_fracs, active_tiles, gated = [], [], [], [], []
+        for x in xs:
+            torch.cuda.synchronize()
+            t0 = time.perf_counter()
+            out, info = cache.step(x, full=False)
+            fast_dets(out)
+            torch.cuda.synchronize()
+            times.append(time.perf_counter() - t0)
+            sigs.append(det_sig(fast_dets(out)))
+            active_fracs.append(float(info["active_frac"]))
+            active_tiles.append(int(info["active_tiles"]))
+            gated.append(bool(info.get("gated", False)))
+        return times, sigs, active_fracs, active_tiles, gated, cache
 
-    # detection parity delta vs full recompute
+    delta_t, delta_dets, active_fracs, active_tiles, _gated, delta_cache = run_delta(False)
+    out_full_last = model(xs[-1])
+    out_delta_last = delta_cache.last_out
+    logit_diff = float((out_full_last["center"] - out_delta_last["center"]).abs().max())
+
     parity_mismatch = sum(1 for a, b in zip(full_dets, delta_dets) if a != b)
-    # logits parity on last frame
-    out_full = model(xs[-1])
-    out_delta = cache.last_out
-    logit_diff = float((out_full["center"] - out_delta["center"]).abs().max())
-
-    cap = torch.cuda.get_device_capability(0) if device == "cuda" else (0, 0)
     res = {
         "label": args.label,
         "device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
-        "capability": f"sm_{cap[0]}{cap[1]}",
-        "kernel": args.kernel,
+        "capability": f"sm_{torch.cuda.get_device_capability(0)[0]}{torch.cuda.get_device_capability(0)[1]}" if device == "cuda" else "cpu",
+        "kernel": cfg.stem_kernel,
+        "precision": precision,
         "weights": str(args.weights),
         "epoch": ck.get("epoch"),
         "image": str(args.image),
         "frames": args.frames,
         "tau": args.tau,
+        "tau_max": args.tau_max,
         "path": args.path,
         "det_thr": args.det_thr,
+        "topk": args.topk,
+        "coarse_k": ck_k,
+        "dedup_iou": args.dedup_iou,
         "active_tiles": active_tiles,
         "active_frac": [round(v, 6) for v in active_fracs],
         "active_frac_median": round(sorted(active_fracs)[len(active_fracs) // 2], 6),
@@ -139,11 +159,30 @@ def main():
         "detection_mismatch_frames": parity_mismatch,
         "detection_mismatch_warm_frames": sum(1 for a, b in zip(full_dets[1:], delta_dets[1:]) if a != b),
         "center_max_abs_diff_last": logit_diff,
-        "protocol": "1920x1080 live frames with moving cursor + one click ripple; batch=1; "
-                    "eager path (CUDA Graph full-frame numbers are in bench_ui.py). "
-                    "Delta re-transforms only tiles whose mean |pixel diff| > tau; backbone+head+decode run per frame. "
-                    "Cold frame = full stem (K = all tiles). Warmup pass before timing: 4 delta frames + 2 full frames.",
     }
+    if not args.no_gate:
+        gate_t, gate_dets, gate_fracs, gate_tiles, gate_flags, gate_cache = run_delta(True)
+        g_logit_diff = float((out_full_last["center"] - gate_cache.last_out["center"]).abs().max())
+        res.update({
+            "gate_frac": args.gate_frac,
+            "gate_ms": stats(gate_t),
+            "gate_warm_ms": stats(gate_t[1:]),
+            "gate_speedup_mean": round((sum(full_t) / len(full_t)) / (sum(gate_t) / len(gate_t)), 3),
+            "gate_speedup_warm": round((sum(full_t[1:]) / len(full_t[1:])) / (sum(gate_t[1:]) / len(gate_t[1:])), 3),
+            "gated_frames": int(sum(gate_flags)),
+            "gate_active_tiles": gate_tiles,
+            "gate_detection_mismatch_frames": sum(1 for a, b in zip(full_dets, gate_dets) if a != b),
+            "gate_detection_mismatch_warm_frames": sum(1 for a, b in zip(full_dets[1:], gate_dets[1:]) if a != b),
+            "gate_center_max_abs_diff_last": g_logit_diff,
+        })
+    res["protocol"] = (
+        "1920x1080 live frames (moving cursor + one click ripple, foveawht_ui/scenes.py); batch=1; eager path. "
+        "Full = stem + spatial router + backbone + heads + fast decode (fixed Top-K " + str(args.topk) +
+        " + coarse " + str(ck_k) + " + CPU micro-dedup). "
+        "Delta = only tiles with mean |pixel diff| > tau OR max |pixel diff| > tau_max are re-WHT'd and re-projected; backbone+heads+decode run every frame. "
+        "Gate = if changed tiles <= gate_frac of screen, refresh stem caches but reuse the previous frame's output (backbone skipped). "
+        "Cold frame = full stem (K = all tiles). Warmup pass before timing: 4 delta frames + 2 full frames; cache reset before timing."
+    )
     print(json.dumps(res, indent=2))
     outp = ROOT / args.out if not Path(args.out).is_absolute() else Path(args.out)
     outp.parent.mkdir(parents=True, exist_ok=True)

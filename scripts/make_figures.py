@@ -87,7 +87,7 @@ def _svg_architecture():
         txt(28, y, label, 13, MUTED, "bold", MONO, spacing="1.6")
 
     # ================= row 1 ================================================
-    section(34, "1 · SPECTRAL FRONT-END  +  SUPERVISED FOVEAL ROUTER")
+    section(34, "1 · SPECTRAL FRONT-END  +  SPATIAL ROUTER  +  COARSE CARD HEAD")
     y1, h1 = 46, 152
     card(28, y1, 232, h1, "Screen input", [
         ("RGB · 1920×1080 (replicate-pad)", TEXT, SANS),
@@ -107,11 +107,11 @@ def _svg_architecture():
         ("8×8 adaptive avg-pool", TEXT, SANS), "→ 64 layout tokens", "always kept (global context)",
     ], SOFT)
     arrow(1138, y1 + 76, 1178, y1 + 76)
-    card(1178, y1, 434, h1, "Supervised foveal router", [
-        ("MLP 192 → 96 → 1 per tile", TEXT, SANS),
-        "BCE vs soft UI / centre mask (+ sparsity)",
-        "top-M = min(512, ⌈0.20·N⌉) = 512 hard top-k",
-        "tokens × σ(sᵢ)  →  92.9 % of tiles pruned",
+    card(1178, y1, 434, h1, "Spatial router + coarse card head", [
+        ("tile grid → DWConv 3×3 (d=1,2) + 1×1 → 64 ch", TEXT, SANS),
+        "focal γ=2 + pairwise InfoNCE ranking",
+        "top-M = 512 hard top-k  →  92.9 % pruned",
+        "8×8 coarse card head → 64 extra tokens",
     ], GREEN, title_color=GREEN)
 
     # ================= delta band =========================================
@@ -123,11 +123,11 @@ def _svg_architecture():
     txt(bx + 24 + 330, by + 31, "live video: cache 768-d WHT + tokens per tile, transform only what moved", 13.5, MUTED, "normal", SANS)
     steps = [
         (24, "frame t", "pixel tensor on GPU"),
-        (214, "tile diff", "avg |xₜ − xₜ₋₁| per 16 px tile"),
-        (448, "threshold τ", "changed  ⇔  score > τ"),
+        (214, "tile diff", "mean & max |xₜ − xₜ₋₁| / tile"),
+        (448, "thresholds", "mean > τ  OR  max > τ_max"),
         (686, "K changed tiles", "WHT + Linear + LN on K patches only"),
         (1006, "refresh grid", "reuse cached tokens for 8160 − K tiles"),
-        (1288, "backbone + decode", "every frame → matches full recompute"),
+        (1288, "backbone + decode", "every frame · optional frame gate"),
     ]
     for sx, a, b in steps:
         add(f'<rect x="{bx + sx}" y="{by + 44}" width="200" height="40" rx="9" fill="#15130D" stroke="#3B2E12" stroke-width="1"/>')
@@ -160,23 +160,23 @@ def _svg_architecture():
     txt(1504, y2 + 106, "dim 192", 12.5, MUTED, "normal", MONO, "middle")
 
     # ================= row 3 ================================================
-    section(556, "3 · ANCHOR-FREE, NMS-FREE HEAD  →  SET-OF-MARK OUTPUT")
+    section(556, "3 · ANCHOR-FREE HEADS  →  FIXED TOP-K PACKING  →  CLASS-AWARE CPU DEDUP")
     y3, h3 = 568, 132
-    card(28, y3, 452, h3, "Anchor-free UI head (foveal)", [
+    card(28, y3, 452, h3, "Foveal + coarse card head", [
         ("centerness · (l, t, r, b) · 5 classes · safe click (x, y)", TEXT, SANS),
-        "button / input / icon / text / card", "boxes normalized to padded canvas",
+        "512 foveal tokens + 64 coarse card tokens", "boxes normalized to padded canvas",
     ], VIOLET, title_color="#C4B5FD")
     arrow(480, y3 + 66, 522, y3 + 66)
-    card(522, y3, 452, h3, "3×3 max-pool decode · no NMS", [
-        ("keep σ(centerness) ≥ 0.10 and 3×3 local max", TEXT, SANS),
-        "no NMS · ranked by σ(center) · p(class)", "normalized (l, t, r, b) → pixel boxes + click",
+    card(522, y3, 452, h3, "In-graph 3×3 max-pool + fixed Top-K", [
+        ("local-max → top-64 foveal + top-8 coarse", TEXT, SANS),
+        "CUDA Graph packs [1, 72, 10] candidates", "tiny D2H · CPU threshold + class-aware IoU dedup",
     ], VIOLET, title_color="#C4B5FD")
     arrow(974, y3 + 66, 1016, y3 + 66)
     card(1016, y3, 300, h3, "Set-of-Mark payload", [
         ("JSON: id, type, score, box, click", TEXT, SANS), "IDs in reading order", "matches the 15 s demo HUD",
     ], CYAN, title_color=CYAN)
     arrow(1316, y3 + 66, 1358, y3 + 66)
-    card(1358, y3, 254, h3, "demo_out / demo.mp4", [
+    card(1358, y3, 254, h3, "demo_out / v3_demo.mp4", [
         ("15 s · 1920×1080 · 30 fps", TEXT, SANS), "live frame + Top-M overlay", "latency · Δ tiles · SoM JSON",
     ], GREEN, title_color=GREEN)
     add("</svg>")
@@ -186,13 +186,13 @@ def _svg_architecture():
 
 
 def main():
-    s1 = load("results/train_log.jsonl")
-    s2 = load("results/train_log_stage2.jsonl")
-    # continuous x axis: stage-1 epochs then stage-2 epochs, boundary at len(s1)+0.5
+    s1 = load("results/train_log_v3.jsonl")
+    s2 = load("results/train_log_v3_final.jsonl")
     xs1 = [r["epoch"] for r in s1]
     xs2 = [r["epoch"] + len(s1) for r in s2]
     xs = xs1 + xs2
     allrows = s1 + s2
+    boundary = len(s1) + 0.5
 
     plt.rcParams.update({
         "font.family": "DejaVu Sans",
@@ -210,13 +210,11 @@ def main():
     })
 
     fig, axes = plt.subplots(1, 3, figsize=(16.2, 4.9), gridspec_kw={"wspace": 0.22})
-    boundary = len(s1) + 0.5
-
     for ax in axes:
         ax.spines[["top", "right"]].set_visible(False)
         ax.axvline(boundary, color="#3A4A63", lw=1.0, ls=(0, (3, 3)), zorder=0)
         ax.set_xlim(0.5, xs[-1] + 0.6)
-        ax.set_xlabel("epoch  (stage 1 | stage 2, warm-started)", color=MUTED)
+        ax.set_xlabel("epoch  (v3 upgrade | v3r fine-tune)", color=MUTED)
 
     # ---------------- (a) detection quality ---------------------------------
     ax = axes[0]
@@ -232,14 +230,15 @@ def main():
                 color=CYAN, fontweight="bold", ha="center", fontsize=10)
     ax.annotate(f"{m5095[-1]:.3f}", (xs[-1], m5095[-1]), xytext=(0, -16), textcoords="offset points",
                 color=VIOLET, fontweight="bold", ha="center", fontsize=10)
-    ax.set_ylim(0, 0.78)
+    ax.set_ylim(0.30, 0.86)
     ax.set_ylabel("val mAP (COCO, 200 synthetic screens)", color=MUTED)
-    ax.set_title("Detection quality · trained from scratch", loc="left", color=TEXT, fontweight="bold", fontsize=12)
+    ax.set_title("Detection quality · v3 from v2 checkpoint (spatial router + coarse head)", loc="left",
+                 color=TEXT, fontweight="bold", fontsize=10.6)
     ax.legend(loc="lower right", frameon=False, labelcolor=TEXT)
-    ax.text(boundary - 0.25, 0.965, "stage 1", color=MUTED, ha="right", fontsize=9.5, va="top",
-            transform=ax.get_xaxis_transform())
-    ax.text(boundary + 0.25, 0.965, "stage 2  (router lr ×6)", color=MUTED, ha="left", fontsize=9.5, va="top",
-            transform=ax.get_xaxis_transform())
+    ax.text(boundary - 0.25, 0.965, "v3 (8 ep, reset router)", color=MUTED, ha="right", fontsize=9.5,
+            va="top", transform=ax.get_xaxis_transform())
+    ax.text(boundary + 0.25, 0.965, "v3r (6 ep, lr 1.5e-4)", color=MUTED, ha="left", fontsize=9.5,
+            va="top", transform=ax.get_xaxis_transform())
 
     # ---------------- (b) per-class AP50 ------------------------------------
     ax = axes[1]
@@ -260,11 +259,11 @@ def main():
     rec = [r["val"]["router"]["topM_ui_recall"] for r in allrows]
     ctr = [r["val"]["router"]["object_center_selected"] for r in allrows]
     prn = [r["val"]["router"]["background_prune"] for r in allrows]
-    ax.plot(xs, rec, color=GREEN, lw=2.3, marker="o", ms=4, label="top-M UI tile recall")
+    ax.plot(xs, rec, color=GREEN, lw=2.3, marker="o", ms=4, label="top-M non-card UI tile recall")
     ax.plot(xs, ctr, color=CYAN, lw=2.0, marker="o", ms=3.6, label="object centres selected")
     ax.plot(xs, prn, color=MUTED, lw=1.8, ls=(0, (4, 2)), label="background tiles pruned")
     ax.axhline(0.928, color=AMBER, lw=1.3, ls=(0, (2, 2)), alpha=0.9)
-    ax.text(0.7, 0.928 - 0.075, "oracle ranking of the same router target: 0.928 (upper bound 0.933)", color=AMBER, fontsize=9)
+    ax.text(0.7, 0.928 - 0.075, "oracle ranking of the same target: 0.928 (upper bound 0.933)", color=AMBER, fontsize=8.8)
     for vals, col in ((rec, GREEN), (ctr, CYAN), (prn, MUTED)):
         ax.annotate(f"{vals[-1]:.2f}", (xs[-1], vals[-1]), xytext=(5, 0), textcoords="offset points",
                     color=col, fontsize=9.5, va="center", fontweight="bold")
@@ -273,11 +272,11 @@ def main():
     ax.set_ylabel("fraction (val)", color=MUTED)
     ax.set_title("Foveal router · 512 of 8160 tiles selected", loc="left", color=TEXT, fontweight="bold",
                  fontsize=12)
-    ax.legend(loc="lower right", frameon=False, labelcolor=TEXT, fontsize=9.2)
+    ax.legend(loc="lower right", frameon=False, labelcolor=TEXT, fontsize=8.8)
 
     fig.text(0.008, 0.012,
-             "Every point is a measured val-split evaluation of the saved checkpoint (results/train_log*.jsonl). "
-             "Stage 2 initialises from the stage-1 epoch-5 checkpoint with a fresh router and a 6× router learning rate.",
+             "Every point is a measured val-split evaluation of the saved checkpoint (results/train_log_v3.jsonl, "
+             "results/train_log_v3_final.jsonl). v3 restarts the router from v2; v3r fine-tunes all weights for 6 epochs.",
              color=MUTED, fontsize=8.8)
     fig.subplots_adjust(left=0.045, right=0.985, top=0.90, bottom=0.17)
     out = ROOT / "assets" / "fig_training.svg"

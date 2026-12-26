@@ -31,7 +31,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from foveawht_ui.decode import decode, scale_detections  # noqa: E402
+from foveawht_ui.decode import decode_candidates, pool_topk, scale_detections  # noqa: E402
 from foveawht_ui.delta import TemporalDeltaCache  # noqa: E402
 from foveawht_ui.infer import load_model  # noqa: E402
 from foveawht_ui.scenes import draw_cursor  # noqa: E402
@@ -227,7 +227,7 @@ def build_static(meta: dict) -> Image.Image:
     rect((44, 14, 84, 54), radius=11, fill=(10, 58, 86), outline=CYAN, width=2)
     text(64, 17, "W", "monob", 24, (224, 247, 255), anchor="ma")
     text(100, 12, "FoveaWHT-UI", "monob", 27, TEXT)
-    text(102, 44, "v2 · spectral foveal UI perception", "sans", 14, MUTED)
+    text(102, 44, "v3 · spectral foveal UI perception", "sans", 14, MUTED)
     # right pills
     right = 1876
     pill2 = meta["device_short"] + " · " + meta["kernel_label"]
@@ -235,7 +235,7 @@ def build_static(meta: dict) -> Image.Image:
     rect((right - w2, 22, right, 52), radius=15, fill=CARD, outline=BORDER, width=2)
     text(right - w2 + 17, 29, pill2, "mono", 14, MUTED)
     right -= w2 + 12
-    pill1 = "Δ-WHT LIVE"
+    pill1 = meta.get("mode_pill", "Δ-WHT LIVE")
     w1 = int(d.textlength(pill1, font=font("monob", 14 * S))) / S + 46
     rect((right - w1, 22, right, 52), radius=15, fill=(38, 28, 8), outline=(120, 90, 16), width=2)
     cx, cy = right - w1 + 19, 37
@@ -264,7 +264,7 @@ def build_static(meta: dict) -> Image.Image:
         text(tx, box[1] + 15, title, "monob", 12, MUTED)
 
     card(CARD_LAT, "FRAME LATENCY", CYAN)
-    card(CARD_DEL, "TEMPORAL DELTA-WHT CACHE", AMBER)
+    card(CARD_DEL, meta.get("cache_card_title", "TEMPORAL DELTA-WHT CACHE"), AMBER)
     card(CARD_ROU, "FOVEAL ROUTER · TOP-M", GREEN)
     card(CARD_CLS, "DETECTIONS · SET-OF-MARK", VIOLET)
 
@@ -297,7 +297,7 @@ def build_static(meta: dict) -> Image.Image:
     d.rounded_rectangle([sc(JSON_BOX[0] + 24), sc(JSON_BOX[1] + 17), sc(JSON_BOX[0] + 28),
                          sc(JSON_BOX[1] + 33)], radius=2, fill=CYAN)
     text(JSON_BOX[0] + 38, JSON_BOX[1] + 15, "LIVE JSON", "monob", 12, MUTED)
-    text(JSON_BOX[0] + 122, JSON_BOX[1] + 15, "Set-of-Mark payload · foveal tokens + delta cache + detections",
+    text(JSON_BOX[0] + 122, JSON_BOX[1] + 15, "Set-of-Mark payload · foveal tokens + cache / fast path + detections",
          "sans", 12, FAINT)
     xm = (JSON_BOX[0] + JSON_BOX[2]) // 2
     d.line([sc(xm), sc(JSON_BOX[1] + 48), sc(xm), sc(JSON_BOX[3] - 16)], fill=(22, 30, 45), width=sc(1))
@@ -371,6 +371,7 @@ class Renderer:
         self.thr = score_thr
         self.full_ms = full_ms
         self.delta_ms = delta_ms
+        self.use_delta = meta.get("delta_mode", "on") == "on"
         self.static = build_static(meta)
         self.panel_mask = Image.new("L", (PANEL_W, PANEL_H), 0)
         ImageDraw.Draw(self.panel_mask).rounded_rectangle(
@@ -461,12 +462,12 @@ class Renderer:
 
         # in-panel pills (backgrounds here, text after compositing)
         f_p = font("monob", 11)
-        txt = "● LIVE  ·  Δ-WHT cache"
+        txt = "● LIVE  ·  Δ-WHT cache" if self.use_delta else "● LIVE  ·  fast v3 path"
         tw = d.textlength(txt, font=f_p)
         d.rounded_rectangle([12, 12, 12 + tw + 18, 34], radius=7, fill=(5, 8, 14, 248),
                             outline=(40, 52, 72, 255), width=1)
         n_tiles = ht * wt
-        txt2 = f"Δ active {k_active} / {n_tiles} tiles"
+        txt2 = f"Δ active {k_active} / {n_tiles} tiles" if self.use_delta else "full-frame recompute · no delta cache"
         tw2 = d.textlength(txt2, font=f_p)
         d.rounded_rectangle([PW - tw2 - 30, PH - 34, PW - 12, PH - 12], radius=7,
                             fill=(5, 8, 14, 248), outline=(110, 82, 16, 255), width=1)
@@ -514,26 +515,36 @@ class Renderer:
         draw_text(img, bx[0] + 22, bx[1] + 36, txt, "monob", 50, CYAN)
         tw = text_w(txt, "monob", 50)
         draw_text(img, bx[0] + 32 + tw, bx[1] + 58, "ms", "monom", 21, MUTED)
-        draw_text(img, bx[0] + 24, bx[1] + 99, "Δ-WHT step + decode + Set-of-Mark · EMA · GPU-synced",
-                  "sans", 13, MUTED)
+        lat_sub = ("Δ-WHT step + decode + Set-of-Mark · EMA · GPU-synced" if self.use_delta
+                   else "fast forward + Top-K + CPU dedup + Set-of-Mark · EMA · GPU-synced")
+        draw_text(img, bx[0] + 24, bx[1] + 99, lat_sub, "sans", 13, MUTED)
         self.spark(d, (bx[2] - 250, bx[1] + 40, bx[2] - 24, bx[1] + 116), spark_lat, CYAN,
                    mix(CARD, CYAN, 0.13))
 
-        # ---------------- delta cache card
+        # ---------------- delta cache / fast-path card
         bx = CARD_DEL
-        pct = active_frac * 100.0
-        ptxt = f"{pct:.2f}%" if pct < 1.0 else f"{pct:.1f}%"
-        draw_text(img, bx[0] + 22, bx[1] + 40, ptxt, "monob", 44, AMBER)
-        tw = text_w(ptxt, "monob", 44)
-        draw_text(img, bx[0] + 32 + tw, bx[1] + 61, "tiles", "monom", 18, MUTED)
         n_tiles = grid[0] * grid[1]
-        if self.full_ms and self.delta_ms:
-            sub = f"K = {k_active} / {n_tiles} re-WHT'd · full {self.full_ms:.0f} ms → Δ {self.delta_ms:.1f} ms"
+        if self.use_delta:
+            pct = active_frac * 100.0
+            ptxt = f"{pct:.2f}%" if pct < 1.0 else f"{pct:.1f}%"
+            draw_text(img, bx[0] + 22, bx[1] + 40, ptxt, "monob", 44, AMBER)
+            tw = text_w(ptxt, "monob", 44)
+            draw_text(img, bx[0] + 32 + tw, bx[1] + 61, "tiles", "monom", 18, MUTED)
+            if self.full_ms and self.delta_ms:
+                sub = f"K = {k_active} / {n_tiles} re-WHT'd · full {self.full_ms:.0f} ms → Δ {self.delta_ms:.1f} ms"
+            else:
+                sub = f"K = {k_active} / {n_tiles} re-WHT'd · {n_tiles - k_active} reused"
+            draw_text(img, bx[0] + 24, bx[1] + 99, sub, "sans", 13, MUTED)
+            self.spark(d, (bx[2] - 250, bx[1] + 40, bx[2] - 24, bx[1] + 116), spark_act, AMBER,
+                       mix(CARD, AMBER, 0.13))
         else:
-            sub = f"K = {k_active} / {n_tiles} re-WHT'd · {n_tiles - k_active} reused"
-        draw_text(img, bx[0] + 24, bx[1] + 99, sub, "sans", 13, MUTED)
-        self.spark(d, (bx[2] - 250, bx[1] + 40, bx[2] - 24, bx[1] + 116), spark_act, AMBER,
-                   mix(CARD, AMBER, 0.13))
+            draw_text(img, bx[0] + 22, bx[1] + 40, "FULL", "monob", 40, AMBER)
+            tw = text_w("FULL", "monob", 40)
+            draw_text(img, bx[0] + 28 + tw, bx[1] + 59, "frame", "monom", 18, MUTED)
+            sub = "no delta cache · every frame recomputed (default on sm_80+)"
+            draw_text(img, bx[0] + 24, bx[1] + 99, sub, "sans", 13, MUTED)
+            self.spark(d, (bx[2] - 250, bx[1] + 40, bx[2] - 24, bx[1] + 116), spark_lat, AMBER,
+                       mix(CARD, AMBER, 0.13))
 
         # ---------------- router card
         bx = CARD_ROU
@@ -570,7 +581,7 @@ class Renderer:
         n_det_all = len(dets_all)
         lines = [
             "{",
-            f' "mode": "delta-wht-live", "frame": {idx}, "t": {t:.2f}, "latency_ms": {lat_ms:.2f},',
+            f' "mode": "{"delta-wht-live" if self.use_delta else "fast-v3-full"}", "frame": {idx}, "t": {t:.2f}, "latency_ms": {lat_ms:.2f},',
             f' "screen": [1920, 1080], "grid": [{grid[1]}, {grid[0]}], "tiles": {n_tiles},',
             f' "tokens": {{"foveal": 512, "periphery": 64, '
             f'"pruned_frac": {round(1 - 576 / n_tiles, 4)}}},',
@@ -614,6 +625,10 @@ def main():
     ap.add_argument("--weights", default="weights/ui_v2_best.pt")
     ap.add_argument("--image", default="assets/demo_screen.jpg")
     ap.add_argument("--kernel", default="auto", choices=["auto", "torch", "triton"])
+    ap.add_argument("--precision", default="auto", choices=["auto", "fp32", "bf16"])
+    ap.add_argument("--delta-mode", default="auto", choices=["auto", "on", "off"],
+                    help="auto = on for sm<80 (Delta-WHT demo), off for sm_80+ fast path")
+    ap.add_argument("--dedup-iou", type=float, default=0.55)
     ap.add_argument("--score-thr", type=float, default=0.10)
     ap.add_argument("--tau", type=float, default=0.00025)
     ap.add_argument("--seconds", type=float, default=DURATION)
@@ -632,17 +647,30 @@ def main():
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model, cfg, ck = load_model(ROOT / args.weights if not Path(args.weights).is_absolute() else args.weights,
-                                stem_kernel=args.kernel, device=device)
+                                stem_kernel=args.kernel, device=device, precision=args.precision)
     model.eval()
     device_name = torch.cuda.get_device_name(0) if device == "cuda" else "CPU"
     cap = torch.cuda.get_device_capability(0) if device == "cuda" else (0, 0)
     short = device_name.replace("NVIDIA GeForce ", "").replace("NVIDIA ", "")
     kernel_used = model.cfg.stem_kernel
+    precision = getattr(model, "_precision", "fp32")
+    if args.delta_mode == "on":
+        use_delta = True
+    elif args.delta_mode == "off":
+        use_delta = False
+    else:
+        use_delta = device == "cuda" and cap[0] < 8
+    coarse_k = 8 if bool(getattr(cfg, "coarse_head", False)) else 0
     meta = {
         "device_short": short,
-        "kernel_label": "Triton BF16 stem" if kernel_used == "triton" else "torch FP32 stem",
+        "kernel_label": ("Triton BF16 stem" if kernel_used == "triton" else "torch FP32 stem")
+                        + f" · {precision.upper()}",
         "capability": f"sm_{cap[0]}{cap[1]}",
         "device": device_name,
+        "precision": precision,
+        "delta_mode": "on" if use_delta else "off",
+        "mode_pill": "Δ-WHT LIVE" if use_delta else "FAST V3 · FULL",
+        "cache_card_title": "TEMPORAL DELTA-WHT CACHE" if use_delta else "FAST PATH · NO DELTA CACHE",
     }
     print("demo on", device_name, "kernel", kernel_used, "weights epoch", ck.get("epoch"), flush=True)
 
@@ -657,7 +685,12 @@ def main():
     x0 = to_tensor(base, device)
     with torch.no_grad():
         out0 = model(x0)
-    dets0 = order_detections(scale_detections(decode(out0, score_thr=args.score_thr)[0], H, W, ph, pw, score_thr=0.0))
+    def fast_decode_out(o):
+        cand = pool_topk(o, k=64, coarse_k=coarse_k)
+        raw_i = decode_candidates(cand[0].detach().cpu().numpy(), score_thr=args.score_thr,
+                                  dedup_iou=args.dedup_iou)
+        return raw_i
+    dets0 = order_detections(scale_detections(fast_decode_out(out0), H, W, ph, pw, score_thr=0.0))
     if dets0:
         print("base full-frame detections:", len(dets0), "m=", out0["m"], flush=True)
     if args.click_xy != "auto":
@@ -675,7 +708,8 @@ def main():
     keys = build_cursor_keys(click_xy, W, H)
 
     renderer = Renderer(meta, args.score_thr, args.full_ms, args.delta_ms)
-    cache = TemporalDeltaCache(model, tau=args.tau)
+    cache = TemporalDeltaCache(model, tau=args.tau) if use_delta else None
+    chg_zero = np.zeros((ph // 16, pw // 16), dtype=bool)
 
     outc = Path(args.out) if Path(args.out).is_absolute() else ROOT / args.out
     if not args.out.endswith(".mp4"):
@@ -707,9 +741,13 @@ def main():
         x = to_tensor(live, device)
         torch.cuda.synchronize()
         t0 = time.perf_counter()
-        out, info = cache.step(x, full=False)
-        raw = decode(out, score_thr=args.score_thr)
-        dets = order_detections(scale_detections(raw[0], H, W, ph, pw, score_thr=0.0))
+        if use_delta:
+            out, info = cache.step(x, full=False)
+        else:
+            out = model(x)
+            info = {"active_tiles": 0, "active_frac": 0.0}
+        raw = fast_decode_out(out)
+        dets = order_detections(scale_detections(raw, H, W, ph, pw, score_thr=0.0))
         if device == "cuda":
             torch.cuda.synchronize()
         dt = (time.perf_counter() - t0) * 1000.0
@@ -724,8 +762,9 @@ def main():
             counts[z["type"]] = counts.get(z["type"], 0) + 1
         # fade in/out handled by simple luminance blend on the composited frame
         fr = renderer.frame(i, t, live, dets, out["sel_idx"][0].cpu().numpy(), out["grid"],
-                            info["changed_mask"].cpu().numpy() if torch.is_tensor(info["changed_mask"])
-                            else np.asarray(info["changed_mask"]), k_active, lat_ms, active_frac,
+                            info["changed_mask"].cpu().numpy() if torch.is_tensor(info.get("changed_mask"))
+                            else (np.asarray(info["changed_mask"]) if "changed_mask" in info else chg_zero),
+                            k_active, lat_ms, active_frac,
                             spark_lat, spark_act, counts, dets, len(dets))
         # intro / outro fade
         fade = 1.0
@@ -767,6 +806,7 @@ def main():
         "weights": str(args.weights), "checkpoint_epoch": ck.get("epoch"),
         "fps": args.fps, "seconds": args.seconds, "frames": n_frames,
         "score_thr": args.score_thr, "tau": args.tau,
+        "precision": precision, "delta_mode": "on" if use_delta else "off",
         "latency_ms": {"median": round(float(np.median(lats)), 2), "p90": round(float(np.percentile(lats, 90)), 2),
                        "min": round(float(lats.min()), 2), "max": round(float(lats.max()), 2)},
         "active_tiles_pct": {"median": round(float(np.median(acts)), 3), "p90": round(float(np.percentile(acts, 90)), 3),
@@ -774,8 +814,9 @@ def main():
         "dets_per_frame": {"min": int(min(r["n_dets"] for r in log)), "median": int(np.median([r["n_dets"] for r in log])),
                            "max": int(max(r["n_dets"] for r in log))},
         "frame0_cold": True,
-        "protocol": "wall-clock per frame from GPU-resident float tensor through TemporalDeltaCache.step + decode "
-                    "+ scale_detections, GPU-synchronised before/after; EMA=0.82 over frames for the on-card number; "
+        "protocol": "wall-clock per frame from GPU-resident float tensor through "
+                    + ("TemporalDeltaCache.step" if use_delta else "model.forward") +
+                    " + fixed Top-K candidate pack + CPU class-aware dedup + scale_detections, GPU-synchronised before/after; EMA=0.82 over frames for the on-card number; "
                     "sparkline = raw measurements. Frames = val screen + composited moving cursor, a slide-in/out "
                     "toast and a click ripple.",
     }
