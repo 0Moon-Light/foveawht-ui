@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Full validation evaluation for FoveaWHT-UI v2 (mAP, per-class AP, router stats)."""
+"""Validation/test evaluation for FoveaWHT-UI (mAP, per-class AP, router stats).
+
+Default: reference decode (all local-max peaks among selected tokens).
+--fast-decode: fixed Top-K fast decode (pool_topk + CPU micro-dedup).
+"""
 from __future__ import annotations
 
 import argparse
@@ -15,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from foveawht_ui.data import SynthUIDataset, collate_fn  # noqa: E402
-from foveawht_ui.decode import decode, scale_detections  # noqa: E402
+from foveawht_ui.decode import decode, decode_candidates, pool_topk, scale_detections  # noqa: E402
 from foveawht_ui.infer import load_model  # noqa: E402
 from foveawht_ui.metrics import evaluate_detections, router_diagnostics  # noqa: E402
 from foveawht_ui.model import CLASSES  # noqa: E402
@@ -36,6 +40,10 @@ def main():
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--det-thr", type=float, default=0.10)
     ap.add_argument("--max-items", type=int, default=0)
+    ap.add_argument("--fast-decode", action="store_true",
+                    help="evaluate the fixed Top-K fast decode (pool_topk) instead of the reference decode")
+    ap.add_argument("--topk", type=int, default=64)
+    ap.add_argument("--coarse-k", type=int, default=8)
     ap.add_argument("--out", default="results/eval_val.json")
     ap.add_argument("--label", default="")
     args = ap.parse_args()
@@ -57,7 +65,13 @@ def main():
         for batch in ld:
             images = batch["images"].to(device)
             out = model(images)
-            raw = decode(out, score_thr=0.05, dedup_iou=args.dedup_iou)
+            if args.fast_decode:
+                cand = pool_topk(out, k=args.topk, coarse_k=args.coarse_k)
+                raw = [decode_candidates(cand[i].detach().cpu().numpy(), score_thr=0.05,
+                                         dedup_iou=args.dedup_iou)
+                       for i in range(cand.shape[0])]
+            else:
+                raw = decode(out, score_thr=0.05, dedup_iou=args.dedup_iou)
             for i, meta in enumerate(batch["metas"]):
                 h, w = meta["height"], meta["width"]
                 ph, pw = padded_hw(h, w)
@@ -128,8 +142,13 @@ def main():
         "router_oracle": router_oracle,
         "threshold_sweep_ap50": sweep,
         "eval_time_s": round(eval_time, 2),
+        "decode_path": "fast_topk" if args.fast_decode else "reference",
+        "topk": args.topk if args.fast_decode else None,
+        "coarse_k": args.coarse_k if args.fast_decode else None,
         "protocol": "RGB [0,1], native 1920x1080, batch inference, decode with centredness "
-                    "threshold det_thr after 3x3 max-pool; boxes matched by IoU with pixel boxes.",
+                    "threshold det_thr after 3x3 max-pool; boxes matched by IoU with pixel boxes. "
+                    + ("Fixed Top-K fast path (pool_topk)." if args.fast_decode
+                       else "Reference decode (all local-max peaks)."),
     }
     print(json.dumps({k: result[k] for k in ("mAP50",)}, default=str) if False else "")
     print(f"mAP50 {headline['mAP50']:.4f}  mAP50-95 {headline['mAP50_95']:.4f}")

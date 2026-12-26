@@ -8,9 +8,9 @@
 <text x="86.0" y="124" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.4">SPEED</text>
 <text x="56.0" y="240" font-size="76" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start" letter-spacing="-1.5">2.24</text>
 <text x="56.0" y="278" font-size="12" fill="#D9B36C" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="0.4">ms</text>
-<text x="56.0" y="304" font-size="11.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">end-to-end @ 1920×1080</text>
+<text x="56.0" y="304" font-size="11.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">GPU-path e2e · 1920×1080 · BF16</text>
 <line x1="56.0" y1="330" x2="384.0" y2="330" stroke="#1A1C20" stroke-width="1"/>
-<text x="56.0" y="358" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">v2: 10.45 ms → 4.7× faster</text>
+<text x="56.0" y="358" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">v2: 10.45 ms → 4.67× faster</text>
 <text x="56.0" y="381" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">446 FPS · model 1.68 ms</text>
 <text x="56.0" y="404" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">CUDA Graph + in-graph Top-K</text>
 <line x1="406.0" y1="124" x2="406.0" y2="486" stroke="#24272D" stroke-width="1"/>
@@ -18,9 +18,9 @@
 <text x="458.0" y="124" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.4">QUALITY</text>
 <text x="428.0" y="240" font-size="66" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start" letter-spacing="-1.5">0.799</text>
 <text x="428.0" y="278" font-size="12" fill="#D9B36C" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="0.4">val mAP@50</text>
-<text x="428.0" y="304" font-size="11.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">synthetic val · 200 held-out screens</text>
+<text x="428.0" y="304" font-size="11.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">synthetic val · FP32 (BF16: 0.794)</text>
 <line x1="428.0" y1="330" x2="756.0" y2="330" stroke="#1A1C20" stroke-width="1"/>
-<text x="428.0" y="358" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">v2: 0.663  →  +0.136</text>
+<text x="428.0" y="358" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">v2: 0.663  →  +0.136 FP32</text>
 <text x="428.0" y="381" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">card AP@50 0.662 (v2 0.207)</text>
 <text x="428.0" y="404" font-size="10.5" fill="#565C64" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">router recall 0.537 · target 0.75 missed</text>
 <line x1="778.0" y1="124" x2="778.0" y2="486" stroke="#24272D" stroke-width="1"/>
@@ -44,6 +44,7 @@
 <text x="1172.0" y="381" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">YOLOv8n 0.101 · YOLO11n 0.090</text>
 <text x="1172.0" y="404" font-size="10.5" fill="#565C64" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">near-total transfer failure</text>
 <line x1="56" y1="514" x2="1544" y2="514" stroke="#24272D" stroke-width="1"/>
-<text x="56" y="546" font-size="10" fill="#565C64" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">All values from results/*.json in the repository.  Full tables, protocols and limitations in README.</text>
-<text x="1544" y="546" font-size="10" fill="#565C64" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="end">github.com/0Moon-Light/foveawht-ui</text>
+<text x="56" y="542" font-size="10" fill="#565C64" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">Speed = normalized GPU tensor → decoded boxes on RTX 5060 Ti (CUDA Graph); excludes screen capture / host preprocessing.</text>
+<text x="56" y="566" font-size="10" fill="#565C64" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">All values from results/*.json in the repository.  Full tables, protocols and limitations in README.</text>
+<text x="1544" y="566" font-size="10" fill="#565C64" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="end">github.com/0Moon-Light/foveawht-ui</text>
 </svg>

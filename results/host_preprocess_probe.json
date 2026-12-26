@@ -1,0 +1,22 @@
+{
+  "label": "host PIL RGB -> float32 GPU tensor probe",
+  "device": "NVIDIA GeForce GTX 1650",
+  "torch": "2.15.0",
+  "python": "3.14.10",
+  "image": "assets/demo_screen.jpg",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "iters": 100,
+  "warmup": 10,
+  "path": "PIL.Image.convert(RGB) -> np.asarray(float32)/255 -> torch tensor permute -> .to(cuda) + cuda.synchronize",
+  "latency_ms": {
+    "median": 25.3,
+    "mean": 25.17,
+    "p90": 26.34,
+    "min": 23.04,
+    "max": 39.66
+  },
+  "note": "Host-side preprocessing probe on the local GTX 1650 box; not measured on the RTX 5060 Ti server and excluded from the 2.24/2.52 ms tensor-in timings."
+}

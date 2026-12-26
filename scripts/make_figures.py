@@ -221,7 +221,7 @@ def _svg_architecture():
 
     # footer
     s.line(x0, 736, x1, 736, stroke=LINE)
-    s.txt(x0, 762, "Measured (results/*.json):  val mAP@50 0.799  ·  card AP@50 0.662  ·  router recall 0.537  ·  real-test mAP@50 0.0022  (YOLO11n 0.090)",
+    s.txt(x0, 762, "Measured: val mAP@50 0.799 FP32 / 0.794 BF16  ·  card 0.662  ·  router recall 0.537  ·  real-test mAP@50 0.0022 (YOLO11n 0.090)",
           size=10.5, fill=MUTED, family=MONO)
     s.txt(x1, 762, "foveawht-ui · v3", size=10.5, fill=FAINT, family=MONO, anchor="end")
     s.save(OUT / "fig_architecture.svg")
@@ -356,10 +356,10 @@ def _svg_v3_summary():
     s.line(x0, 82, x1, 82, stroke=LINE)
 
     cols = [
-        ("01", "SPEED", "2.24", "ms", "end-to-end @ 1920×1080",
-         ["v2: 10.45 ms → 4.7× faster", "446 FPS · model 1.68 ms", "CUDA Graph + in-graph Top-K"]),
-        ("02", "QUALITY", "0.799", "val mAP@50", "synthetic val · 200 held-out screens",
-         ["v2: 0.663  →  +0.136", "card AP@50 0.662 (v2 0.207)", "router recall 0.537 · target 0.75 missed"]),
+        ("01", "SPEED", "2.24", "ms", "GPU-path e2e · 1920×1080 · BF16",
+         ["v2: 10.45 ms → 4.67× faster", "446 FPS · model 1.68 ms", "CUDA Graph + in-graph Top-K"]),
+        ("02", "QUALITY", "0.799", "val mAP@50", "synthetic val · FP32 (BF16: 0.794)",
+         ["v2: 0.663  →  +0.136 FP32", "card AP@50 0.662 (v2 0.207)", "router recall 0.537 · target 0.75 missed"]),
         ("03", "TEMPORAL", "1.22", "× Delta-WHT", "GTX 1650 FP32 · mean speedup",
          ["GTX 1650: 0 / 90 detection mismatch", "RTX 5060 Ti BF16 0.98× · no win", "frame gate lossy → off by default"]),
         ("04", "REAL-WORLD", "0.0022", "mAP@50", "350 live pages · DOM-heuristic labels",
@@ -384,9 +384,11 @@ def _svg_v3_summary():
             yy += 23
 
     s.line(x0, 514, x1, 514, stroke=LINE)
-    s.txt(x0, 546, "All values from results/*.json in the repository.  Full tables, protocols and limitations in README.",
+    s.txt(x0, 542, "Speed = normalized GPU tensor → decoded boxes on RTX 5060 Ti (CUDA Graph); excludes screen capture / host preprocessing.",
           size=10, fill=FAINT, family=MONO)
-    s.txt(x1, 546, "github.com/0Moon-Light/foveawht-ui", size=10, fill=FAINT, family=MONO, anchor="end")
+    s.txt(x0, 566, "All values from results/*.json in the repository.  Full tables, protocols and limitations in README.",
+          size=10, fill=FAINT, family=MONO)
+    s.txt(x1, 566, "github.com/0Moon-Light/foveawht-ui", size=10, fill=FAINT, family=MONO, anchor="end")
     s.save(OUT / "fig_v3_summary.svg")
     import shutil
     import subprocess

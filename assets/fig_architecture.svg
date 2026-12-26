@@ -109,6 +109,6 @@
 <line x1="68" y1="658" x2="1532" y2="658" stroke="#1A1C20" stroke-width="1"/>
 <text x="68" y="678" font-size="10" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">CUDA Graph packs every candidate inside the graph; only the [1, 72, 10] tensor leaves → 2.24 ms e2e at 1920×1080 (BF16, RTX 5060 Ti).</text>
 <line x1="48" y1="736" x2="1552" y2="736" stroke="#24272D" stroke-width="1"/>
-<text x="48" y="762" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">Measured (results/*.json):  val mAP@50 0.799  ·  card AP@50 0.662  ·  router recall 0.537  ·  real-test mAP@50 0.0022  (YOLO11n 0.090)</text>
+<text x="48" y="762" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">Measured: val mAP@50 0.799 FP32 / 0.794 BF16  ·  card 0.662  ·  router recall 0.537  ·  real-test mAP@50 0.0022 (YOLO11n 0.090)</text>
 <text x="1552" y="762" font-size="10.5" fill="#565C64" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="end">foveawht-ui · v3</text>
 </svg>
