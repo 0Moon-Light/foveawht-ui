@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "label": "gtx1650",
+    "device": "NVIDIA GeForce GTX 1650",
+    "capability": "sm_75",
+    "torch": "2.15.0",
+    "cuda": "13.4",
+    "python": "3.14.10",
+    "triton_bf16_supported": false,
+    "protocol": "batch=1 RGB float [0,1]; torch reference FP32 matmul; Triton BF16 tl.dot with FP32 accumulation; parity vs FP32 reference; median CUDA-event time over --iters (warmup 10)."
+  },
+  "results": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "tiles": [
+        120,
+        68
+      ],
+      "torch_fp32": {
+        "median_ms": 5.93,
+        "mean_ms": 6.101,
+        "min_ms": 5.851
+      }
+    },
+    {
+      "width": 2048,
+      "height": 1080,
+      "tiles": [
+        128,
+        68
+      ],
+      "torch_fp32": {
+        "median_ms": 6.261,
+        "mean_ms": 6.385,
+        "min_ms": 6.18
+      }
+    },
+    {
+      "width": 2048,
+      "height": 2048,
+      "tiles": [
+        128,
+        128
+      ],
+      "torch_fp32": {
+        "median_ms": 10.833,
+        "mean_ms": 11.135,
+        "min_ms": 10.742
+      }
+    }
+  ],
+  "patch_wht": {
+    "note": "Triton BF16 stem needs sm80+; this device uses the torch reference."
+  }
+}

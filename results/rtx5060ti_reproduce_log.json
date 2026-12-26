@@ -1,0 +1,94 @@
+{
+  "tag": "rtx5060ti",
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "kernel": "triton",
+  "seconds": 40.0,
+  "steps": [
+    {
+      "cmd": [
+        "/opt/conda/bin/python",
+        "bench/bench_stem.py",
+        "--res",
+        "1920x1080,2048x1080,2048x2048",
+        "--iters",
+        "60",
+        "--out",
+        "results/rtx5060ti_stem_bench.json",
+        "--label",
+        "rtx5060ti"
+      ],
+      "rc": 0,
+      "seconds": 4.9
+    },
+    {
+      "cmd": [
+        "/opt/conda/bin/python",
+        "bench/bench_ui.py",
+        "--weights",
+        "weights/ui_v2_best.pt",
+        "--kernel",
+        "triton",
+        "--res",
+        "1920x1080,2048x1080,2048x2048",
+        "--iters",
+        "40",
+        "--det-thr",
+        "0.1",
+        "--out",
+        "results/rtx5060ti_bench_ui.json",
+        "--label",
+        "rtx5060ti"
+      ],
+      "rc": 0,
+      "seconds": 11.2
+    },
+    {
+      "cmd": [
+        "/opt/conda/bin/python",
+        "bench/bench_delta.py",
+        "--weights",
+        "weights/ui_v2_best.pt",
+        "--kernel",
+        "triton",
+        "--image",
+        "assets/demo_screen.jpg",
+        "--frames",
+        "90",
+        "--tau",
+        "0.00025",
+        "--det-thr",
+        "0.1",
+        "--out",
+        "results/rtx5060ti_delta.json",
+        "--label",
+        "rtx5060ti"
+      ],
+      "rc": 0,
+      "seconds": 10.4
+    },
+    {
+      "cmd": [
+        "/opt/conda/bin/python",
+        "bench/eval.py",
+        "--weights",
+        "weights/ui_v2_best.pt",
+        "--data",
+        "data/synth",
+        "--split",
+        "val",
+        "--kernel",
+        "triton",
+        "--det-thr",
+        "0.1",
+        "--max-items",
+        "0",
+        "--out",
+        "results/rtx5060ti_eval_val.json",
+        "--label",
+        "rtx5060ti"
+      ],
+      "rc": 0,
+      "seconds": 13.5
+    }
+  ]
+}

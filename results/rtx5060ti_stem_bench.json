@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "label": "rtx5060ti",
+    "device": "NVIDIA GeForce RTX 5060 Ti",
+    "capability": "sm_120",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "python": "3.11.13",
+    "triton_bf16_supported": true,
+    "protocol": "batch=1 RGB float [0,1]; torch reference FP32 matmul; Triton BF16 tl.dot with FP32 accumulation; parity vs FP32 reference; median CUDA-event time over --iters (warmup 10)."
+  },
+  "results": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "tiles": [
+        120,
+        68
+      ],
+      "torch_fp32": {
+        "median_ms": 3.23,
+        "mean_ms": 3.226,
+        "min_ms": 1.731
+      },
+      "parity_fp32_out": {
+        "max_abs": 0.016432,
+        "mean_abs": 0.000528,
+        "rel_l2": 0.002409
+      },
+      "triton_bf16_fp32out": {
+        "median_ms": 0.271,
+        "mean_ms": 0.442,
+        "min_ms": 0.22
+      },
+      "triton_bf16_bf16out": {
+        "median_ms": 0.243,
+        "mean_ms": 0.425,
+        "min_ms": 0.191
+      },
+      "speedup_triton_vs_torch": 11.92
+    },
+    {
+      "width": 2048,
+      "height": 1080,
+      "tiles": [
+        128,
+        68
+      ],
+      "torch_fp32": {
+        "median_ms": 3.97,
+        "mean_ms": 3.694,
+        "min_ms": 1.781
+      },
+      "parity_fp32_out": {
+        "max_abs": 0.016582,
+        "mean_abs": 0.000528,
+        "rel_l2": 0.002406
+      },
+      "triton_bf16_fp32out": {
+        "median_ms": 0.285,
+        "mean_ms": 0.476,
+        "min_ms": 0.232
+      },
+      "triton_bf16_bf16out": {
+        "median_ms": 0.223,
+        "mean_ms": 0.374,
+        "min_ms": 0.194
+      },
+      "speedup_triton_vs_torch": 13.93
+    },
+    {
+      "width": 2048,
+      "height": 2048,
+      "tiles": [
+        128,
+        128
+      ],
+      "torch_fp32": {
+        "median_ms": 8.331,
+        "mean_ms": 8.583,
+        "min_ms": 5.429
+      },
+      "parity_fp32_out": {
+        "max_abs": 0.01787,
+        "mean_abs": 0.000529,
+        "rel_l2": 0.002408
+      },
+      "triton_bf16_fp32out": {
+        "median_ms": 0.246,
+        "mean_ms": 0.453,
+        "min_ms": 0.227
+      },
+      "triton_bf16_bf16out": {
+        "median_ms": 0.316,
+        "mean_ms": 0.475,
+        "min_ms": 0.166
+      },
+      "speedup_triton_vs_torch": 33.87
+    }
+  ],
+  "patch_wht": {
+    "n_patches": 37,
+    "max_abs": 0.012905,
+    "torch_ms": 0.512,
+    "triton_ms": 0.068
+  }
+}

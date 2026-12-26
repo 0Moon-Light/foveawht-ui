@@ -1,0 +1,7 @@
+torch>=2.1
+torchvision>=0.16
+triton>=3.0 ; sys_platform == "linux"
+numpy>=1.24
+pillow>=10.0
+playwright>=1.40  # only for synth/generate_screens.py
+pytest>=8.0

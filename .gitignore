@@ -1,0 +1,9 @@
+# data & generated artifacts
+data/synth/train/
+demo_out/tmp/
+*.pyc
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.DS_Store

@@ -1,0 +1,182 @@
+{
+  "meta": {
+    "label": "gtx1650",
+    "device": "NVIDIA GeForce GTX 1650",
+    "capability": "sm_75",
+    "vram_total_mb": 3729.0,
+    "torch": "2.15.0",
+    "cuda": "13.4",
+    "python": "3.14.10",
+    "kernel": "torch",
+    "weights": "weights/ui_v2_best.pt",
+    "epoch": 10,
+    "n_params": 1582477,
+    "config": {
+      "dim": 192,
+      "depth": 4,
+      "heads": 6,
+      "mlp_ratio": 2,
+      "route_budget": 512,
+      "route_frac": 0.2,
+      "periph": 8,
+      "gate_chunk": 16,
+      "center_sigma": 0.75,
+      "num_classes": 5,
+      "stem_kernel": "torch",
+      "rope_cycles": 64.0
+    },
+    "protocol": "FP32 backbone; stem kernel per --kernel (Triton path is BF16 tensor-core WHT); batch=1; CUDA Graph captures forward (stem+router+backbone+head), decode measured separately and added for e2e."
+  },
+  "results": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "tiles": [
+        120,
+        68
+      ],
+      "n_tiles": 8160,
+      "foveal_tokens": 512,
+      "periphery_tokens": 64,
+      "pruned_tiles_frac": 0.9294,
+      "backbone_tokens_frac": 0.0706,
+      "eager_model_ms": {
+        "median_ms": 13.91,
+        "mean_ms": 14.13,
+        "p90_ms": 15.09,
+        "min_ms": 13.55
+      },
+      "eager_model_vram_peak_mb": 158.2,
+      "decode_ms": {
+        "median_ms": 1.87,
+        "mean_ms": 1.94,
+        "p90_ms": 2.14,
+        "min_ms": 1.72
+      },
+      "eager_dets_per_frame": 157,
+      "eager_e2e_ms": {
+        "median_ms": 15.28,
+        "mean_ms": 15.66,
+        "p90_ms": 16.56,
+        "min_ms": 15.03
+      },
+      "eager_e2e_fps": 65.4,
+      "graph_max_abs_diff": 0.0,
+      "graph_model_ms": {
+        "median_ms": 13.59,
+        "mean_ms": 13.89,
+        "p90_ms": 14.84,
+        "min_ms": 13.56
+      },
+      "graph_vram_peak_mb": 182.4,
+      "graph_e2e_ms": {
+        "median_ms": 15.73,
+        "mean_ms": 16.19,
+        "p90_ms": 17.06,
+        "min_ms": 15.51
+      },
+      "graph_e2e_fps": 63.6,
+      "graph_dets_per_frame": 157
+    },
+    {
+      "width": 2048,
+      "height": 1080,
+      "tiles": [
+        128,
+        68
+      ],
+      "n_tiles": 8704,
+      "foveal_tokens": 512,
+      "periphery_tokens": 64,
+      "pruned_tiles_frac": 0.9338,
+      "backbone_tokens_frac": 0.0662,
+      "eager_model_ms": {
+        "median_ms": 14.16,
+        "mean_ms": 14.55,
+        "p90_ms": 15.39,
+        "min_ms": 14.05
+      },
+      "eager_model_vram_peak_mb": 170.2,
+      "decode_ms": {
+        "median_ms": 1.82,
+        "mean_ms": 1.91,
+        "p90_ms": 2.19,
+        "min_ms": 1.67
+      },
+      "eager_dets_per_frame": 139,
+      "eager_e2e_ms": {
+        "median_ms": 15.75,
+        "mean_ms": 16.21,
+        "p90_ms": 17.14,
+        "min_ms": 15.46
+      },
+      "eager_e2e_fps": 63.5,
+      "graph_max_abs_diff": 0.0,
+      "graph_model_ms": {
+        "median_ms": 14.1,
+        "mean_ms": 14.46,
+        "p90_ms": 15.33,
+        "min_ms": 14.06
+      },
+      "graph_vram_peak_mb": 196.4,
+      "graph_e2e_ms": {
+        "median_ms": 16.46,
+        "mean_ms": 16.75,
+        "p90_ms": 17.54,
+        "min_ms": 16.05
+      },
+      "graph_e2e_fps": 60.8,
+      "graph_dets_per_frame": 139
+    },
+    {
+      "width": 2048,
+      "height": 2048,
+      "tiles": [
+        128,
+        128
+      ],
+      "n_tiles": 16384,
+      "foveal_tokens": 512,
+      "periphery_tokens": 64,
+      "pruned_tiles_frac": 0.9648,
+      "backbone_tokens_frac": 0.0352,
+      "eager_model_ms": {
+        "median_ms": 21.14,
+        "mean_ms": 21.66,
+        "p90_ms": 22.35,
+        "min_ms": 20.87
+      },
+      "eager_model_vram_peak_mb": 254.3,
+      "decode_ms": {
+        "median_ms": 1.95,
+        "mean_ms": 2.04,
+        "p90_ms": 2.33,
+        "min_ms": 1.72
+      },
+      "eager_dets_per_frame": 141,
+      "eager_e2e_ms": {
+        "median_ms": 23.75,
+        "mean_ms": 23.38,
+        "p90_ms": 24.04,
+        "min_ms": 22.46
+      },
+      "eager_e2e_fps": 42.1,
+      "graph_max_abs_diff": 0.0,
+      "graph_model_ms": {
+        "median_ms": 22.08,
+        "mean_ms": 21.62,
+        "p90_ms": 22.27,
+        "min_ms": 20.94
+      },
+      "graph_vram_peak_mb": 302.5,
+      "graph_e2e_ms": {
+        "median_ms": 24.33,
+        "mean_ms": 24.17,
+        "p90_ms": 24.88,
+        "min_ms": 23.4
+      },
+      "graph_e2e_fps": 41.1,
+      "graph_dets_per_frame": 141
+    }
+  ]
+}
