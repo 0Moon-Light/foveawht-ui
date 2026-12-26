@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Render the 15-second 1920x1080 demo clip for FoveaWHT-UI v2.
+"""Render the 15-second 1920x1080 demo clip for FoveaWHT-UI v3.
 
-Left: a real live screen (a synthetic val frame + composited moving cursor,
-pop-up toast and click ripple) with the foveal Top-M tile overlay (cyan
-selected tiles, dimmed pruned tiles), amber tiles re-transformed by the
-Temporal Delta-WHT cache and numbered Set-of-Mark boxes with safe-click rings.
-Right: live latency / active-tile / router cards with sparklines and per-class
-counts. Bottom: the live Set-of-Mark JSON payload.
+Minimal visual language: near-black canvas, hairline cards, one amber accent.
+Left: a live screen (synthetic val frame + composited cursor, toast, click
+ripple) with the foveal Top-M overlay, delta-cache active tiles, muted
+class-coloured boxes and safe-click rings. Right: measured latency, active
+tiles, router, per-class counts. Bottom: the live Set-of-Mark JSON payload.
 
 All numbers in the video are measured on the machine rendering it.
 
-  python scripts/make_demo.py --weights weights/ui_v2_best.pt \
-      --image assets/demo_screen.jpg --out demo_out/demo.mp4
+  python scripts/make_demo.py --weights weights/ui_v3_best.pt \
+      --image assets/demo_screen.jpg --out demo_out/v3_demo.mp4
 """
 from __future__ import annotations
 
@@ -36,38 +35,44 @@ from foveawht_ui.delta import TemporalDeltaCache  # noqa: E402
 from foveawht_ui.infer import load_model  # noqa: E402
 from foveawht_ui.scenes import draw_cursor  # noqa: E402
 from foveawht_ui.targets import padded_hw  # noqa: E402
-from foveawht_ui.viz import CLASS_COLORS  # noqa: E402
 
 CW, CH, FPS = 1920, 1080, 30
 DURATION = 15.0
 
-# ---- palette (dark minimal) ------------------------------------------------
-BG0 = (6, 9, 15)
-BG1 = (10, 14, 23)
-CARD = (13, 18, 28)
-CARD_HI = (16, 22, 34)
-BORDER = (27, 36, 53)
-TEXT = (231, 238, 248)
-MUTED = (134, 148, 170)
-FAINT = (76, 90, 112)
-CYAN = (56, 189, 248)
-AMBER = (251, 191, 36)
-GREEN = (52, 211, 153)
-VIOLET = (167, 139, 250)
-DARK = (8, 11, 18)
+# ---- palette: minimal monochrome + single amber accent ---------------------
+BG = (9, 10, 12)
+PANEL = (16, 17, 19)
+INSET = (12, 13, 15)
+BORDER = (36, 39, 45)
+GRID = (26, 28, 32)
+TEXT = (236, 236, 232)
+MUTED = (139, 144, 151)
+FAINT = (86, 92, 100)
+ACCENT = (217, 179, 108)
+DARK = (9, 10, 12)
+WHITE = (245, 245, 240)
 
+# restrained, low-saturation class hues (match assets/fig_*)
+CLASS_COLORS = {
+    "button": (217, 162, 142),
+    "input": (157, 180, 192),
+    "icon": (217, 179, 108),
+    "text": (168, 185, 155),
+    "card": (179, 166, 201),
+}
 CLS_ORDER = ["button", "input", "icon", "text", "card"]
 
 # ---- geometry --------------------------------------------------------------
-PANEL_X, PANEL_Y, PANEL_W, PANEL_H = 44, 100, 1152, 648
-RX0, RX1 = 1224, 1880
-CARD_LAT = (RX0, 100, RX1, 232)
-CARD_DEL = (RX0, 242, RX1, 374)
-CARD_ROU = (RX0, 384, RX1, 516)
-CARD_CLS = (RX0, 526, RX1, 752)
-JSON_BOX = (44, 764, 1880, 1048)
-MAP_W, MAP_H = 156, 88
-MX, MY = RX1 - 24 - MAP_W, CARD_ROU[1] + 34
+M = 56
+PANEL_X, PANEL_Y, PANEL_W, PANEL_H = 56, 112, 1152, 648
+RX0, RX1 = 1240, 1864
+CARD_LAT = (RX0, 112, RX1, 240)
+CARD_DEL = (RX0, 254, RX1, 382)
+CARD_ROU = (RX0, 396, RX1, 524)
+CARD_CLS = (RX0, 538, RX1, 760)
+JSON_BOX = (56, 786, 1864, 1046)
+MAP_W, MAP_H = 150, 85
+MX, MY = RX1 - 28 - MAP_W, CARD_ROU[1] + 62
 
 FONT_DIRS = ["/usr/share/fonts/TTF", "/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/truetype"]
 
@@ -94,15 +99,6 @@ def smooth(x: float) -> float:
     return x * x * (3 - 2 * x)
 
 
-def ease_out(x: float) -> float:
-    x = max(0.0, min(1.0, x))
-    return 1 - (1 - x) ** 3
-
-
-def mix(c1, c2, t: float):
-    return tuple(int(round(a * (1 - t) + b * t)) for a, b in zip(c1, c2))
-
-
 # ============================================================================
 # live scene (base val frame + toast + cursor)
 # ============================================================================
@@ -111,9 +107,7 @@ CLICK_T = 8.45
 
 
 def toast_visible(t: float) -> float:
-    if t < TOAST_T0:
-        return 0.0
-    if t > TOAST_T1 + TOAST_DUR:
+    if t < TOAST_T0 or t > TOAST_T1 + TOAST_DUR:
         return 0.0
     if t < TOAST_T0 + TOAST_DUR:
         return smooth((t - TOAST_T0) / TOAST_DUR)
@@ -125,22 +119,18 @@ def toast_visible(t: float) -> float:
 def draw_toast(img: Image.Image, s: float, W: int, H: int):
     if s <= 0.002:
         return img
-    TW, TH = 448, 98
+    TW, TH = 430, 92
     x = W - 44 - TW + (1.0 - s) * (TW + 64)
     y = 40
     ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
-    d.rounded_rectangle([x + 3, y + 6, x + TW + 3, y + TH + 6], radius=20, fill=(0, 0, 0, 120))
-    d.rounded_rectangle([x, y, x + TW, y + TH], radius=20, fill=(15, 21, 33, 253),
-                        outline=(56, 189, 248, 150), width=2)
-    d.rounded_rectangle([x + 18, y + 21, x + 23, y + TH - 21], radius=2, fill=CYAN + (255,))
-    d.ellipse([x + 40, y + 30, x + 78, y + 68], fill=(12, 74, 110, 255),
-              outline=CYAN + (255,), width=2)
-    d.text((x + 50, y + 37), "W", font=font("monob", 21), fill=(230, 247, 255, 255))
-    d.text((x + 94, y + 18), "Update ready", font=font("sansb", 22), fill=(238, 244, 253, 255))
-    d.text((x + 94, y + 51), "FoveaWHT-UI v2  ·  512 foveal tokens", font=font("sans", 16),
-           fill=(150, 166, 190, 255))
-    d.text((x + TW - 52, y + 22), "now", font=font("mono", 12), fill=(110, 126, 150, 255))
+    d.rounded_rectangle([x, y, x + TW, y + TH], radius=14, fill=(18, 19, 23, 250),
+                        outline=(74, 66, 46, 255), width=1)
+    d.rounded_rectangle([x + 2, y + 26, x + 5, y + TH - 26], radius=2, fill=ACCENT + (255,))
+    d.text((x + 26, y + 20), "Update ready", font=font("sansb", 21), fill=WHITE + (255,))
+    d.text((x + 26, y + 51), "Version 3.2 · restart to apply", font=font("sans", 14),
+           fill=(156, 160, 168, 255))
+    d.text((x + TW - 64, y + 22), "now", font=font("mono", 11), fill=(108, 112, 120, 255))
     return Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB")
 
 
@@ -175,7 +165,6 @@ def cursor_at(t: float, keys):
     p0 = pts[max(0, i - 1)]
     p1, p2 = pts[i], pts[i + 1]
     p3 = pts[min(len(pts) - 1, i + 2)]
-    # uniform Catmull-Rom; rescale tangents for non-uniform key spacing
     dt = ts[i + 1] - ts[i]
     m1 = (p2 - p0) * 0.5 * (dt / max(1e-6, ts[i + 1] - ts[max(0, i - 1)])) if i > 0 else (p2 - p1)
     m2 = (p3 - p1) * 0.5 * (dt / max(1e-6, ts[min(len(ts) - 1, i + 2)] - ts[i])) if i + 2 < len(ts) else (p2 - p1)
@@ -204,14 +193,7 @@ def compose_live(base: Image.Image, t: float, keys, W: int, H: int, cursor_scale
 def build_static(meta: dict) -> Image.Image:
     S = 2
     W, H = CW * S, CH * S
-    img = Image.new("RGB", (W, H), BG0)
-    d = ImageDraw.Draw(img)
-    # vertical gradient
-    grad = np.linspace(0, 1, H, dtype=np.float32)[:, None]
-    col = np.array(BG0, np.float32)[None, :] * (1 - grad) + np.array(BG1, np.float32)[None, :] * grad
-    arr = np.repeat(col[:, None, :], W, axis=1).astype(np.uint8)
-    arr[:, :, 0] += (np.linspace(1.0, 0.6, W, dtype=np.float32)[None, :] * 4).astype(np.uint8)
-    img = Image.fromarray(arr, "RGB")
+    img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
 
     def sc(v):
@@ -220,89 +202,84 @@ def build_static(meta: dict) -> Image.Image:
     def rect(box, **kw):
         d.rounded_rectangle([sc(box[0]), sc(box[1]), sc(box[2]), sc(box[3])], **kw)
 
-    def text(x, y, s, kind, size, fill, anchor="la"):
+    def text(x, y, s, kind, size, fill, anchor="la", spacing=None):
+        if spacing:
+            # manual letter spacing for small caps labels
+            cx = x * S
+            f = font(kind, size * S)
+            for ch in s:
+                d.text((cx, y * S), ch, font=f, fill=fill, anchor=anchor)
+                cx += d.textlength(ch, font=f) + spacing * S
+            return
         d.text((sc(x), sc(y)), s, font=font(kind, size * S), fill=fill, anchor=anchor)
 
     # ---- header -----------------------------------------------------------
-    rect((44, 14, 84, 54), radius=11, fill=(10, 58, 86), outline=CYAN, width=2)
-    text(64, 17, "W", "monob", 24, (224, 247, 255), anchor="ma")
-    text(100, 12, "FoveaWHT-UI", "monob", 27, TEXT)
-    text(102, 44, "v3 · spectral foveal UI perception", "sans", 14, MUTED)
-    # right pills
-    right = 1876
-    pill2 = meta["device_short"] + " · " + meta["kernel_label"]
-    w2 = int(d.textlength(pill2, font=font("mono", 14 * S))) / S + 34
-    rect((right - w2, 22, right, 52), radius=15, fill=CARD, outline=BORDER, width=2)
-    text(right - w2 + 17, 29, pill2, "mono", 14, MUTED)
-    right -= w2 + 12
-    pill1 = meta.get("mode_pill", "Δ-WHT LIVE")
-    w1 = int(d.textlength(pill1, font=font("monob", 14 * S))) / S + 46
-    rect((right - w1, 22, right, 52), radius=15, fill=(38, 28, 8), outline=(120, 90, 16), width=2)
-    cx, cy = right - w1 + 19, 37
-    d.ellipse([sc(cx - 4), sc(cy - 4), sc(cx + 4), sc(cy + 4)], fill=AMBER)
-    text(right - w1 + 31, 29, pill1, "monob", 14, AMBER)
-    # hairline
-    d.line([sc(44), sc(69), sc(1876), sc(69)], fill=(22, 30, 45), width=sc(1))
+    rect((M, 34, M + 30, 64), radius=5, fill=(22, 23, 26), outline=ACCENT, width=2)
+    text(M + 15, 39, "W", "monob", 17, ACCENT, anchor="ma")
+    text(M + 44, 28, "FoveaWHT-UI", "sansb", 25, TEXT)
+    wbrand = d.textlength("FoveaWHT-UI", font=font("sansb", 25 * S)) / S
+    text(M + 44 + wbrand + 10, 37, "v3", "mono", 14, ACCENT)
+    text(M + 44, 62, "spectral foveal UI perception  ·  15 s live clip", "sans", 12.5, MUTED)
 
-    # ---- screen caption + panel frame -------------------------------------
-    text(44, 78, "LIVE SCREEN", "monob", 13, (170, 186, 210))
-    cap_x = 44 + int(d.textlength("LIVE SCREEN  ", font=font("monob", 13 * S))) / S
-    text(cap_x, 78, "1920×1080 · synthetic val frame + composited cursor / toast", "sans", 13, FAINT)
-    text(1876, 78, "Set-of-Mark IDs in reading order", "sans", 13, FAINT, anchor="ra")
-    rect((PANEL_X - 5, PANEL_Y - 5, PANEL_X + PANEL_W + 5, PANEL_Y + PANEL_H + 5),
-         radius=17, fill=(9, 13, 21), outline=BORDER, width=2)
+    # right status (text only)
+    right = 1864
+    pill = meta.get("mode_pill", "Δ-WHT LIVE")
+    text(right, 37, pill, "monob", 12, ACCENT, anchor="ra")
+    tw_p = d.textlength(pill, font=font("monob", 12 * S)) / S
+    dot_x = right - tw_p - 16
+    d.ellipse([sc(dot_x), sc(40), sc(dot_x + 7), sc(47)], fill=ACCENT)
+    sub = f"{meta['device_short']} · {meta['kernel_label']} · {meta['capability']}"
+    text(right, 60, sub, "mono", 11, MUTED, anchor="ra")
+    d.line([sc(M), sc(84), sc(1864), sc(84)], fill=BORDER, width=sc(1))
 
-    # ---- cards -------------------------------------------------------------
-    def card(box, title, accent=None):
-        rect(box, radius=16, fill=CARD, outline=BORDER, width=2)
-        d.line([sc(box[0] + 18), sc(box[1] + 0), sc(box[0] + 64), sc(box[1] + 0)], fill=BORDER, width=1)
-        tx = box[0] + 24
-        if accent is not None:
-            d.rounded_rectangle([sc(tx), sc(box[1] + 17), sc(tx + 4), sc(box[1] + 33)], radius=2,
-                                fill=accent)
-            tx += 14
-        text(tx, box[1] + 15, title, "monob", 12, MUTED)
+    # ---- screen caption ---------------------------------------------------
+    text(PANEL_X, 90, "LIVE SCREEN", "monob", 10, FAINT, spacing=1.4)
+    text(PANEL_X + 112, 90, "1920×1080 · synthetic val frame + composited cursor / toast / click",
+         "sans", 11.5, FAINT)
+    text(1864, 90, "Set-of-Mark IDs in reading order", "sans", 11.5, FAINT, anchor="ra")
+    rect((PANEL_X - 1, PANEL_Y - 1, PANEL_X + PANEL_W + 1, PANEL_Y + PANEL_H + 1),
+         radius=9, fill=PANEL, outline=BORDER, width=2)
 
-    card(CARD_LAT, "FRAME LATENCY", CYAN)
-    card(CARD_DEL, meta.get("cache_card_title", "TEMPORAL DELTA-WHT CACHE"), AMBER)
-    card(CARD_ROU, "FOVEAL ROUTER · TOP-M", GREEN)
-    card(CARD_CLS, "DETECTIONS · SET-OF-MARK", VIOLET)
+    # ---- cards ------------------------------------------------------------
+    def card(box, title):
+        rect(box, radius=8, fill=PANEL, outline=BORDER, width=2)
+        text(box[0] + 22, box[1] + 18, title, "monob", 10, FAINT, spacing=1.4)
 
-    # sparkline baseline regions
+    card(CARD_LAT, "FRAME LATENCY")
+    card(CARD_DEL, meta.get("cache_card_title", "TEMPORAL DELTA-WHT CACHE"))
+    card(CARD_ROU, "FOVEAL ROUTER")
+    card(CARD_CLS, "DETECTIONS")
+
+    # sparkline baselines
     for box in (CARD_LAT, CARD_DEL):
-        x0, y0 = box[2] - 250, box[1] + 40
-        x1, y1 = box[2] - 24, box[1] + 116
-        d.line([sc(x0), sc(y1), sc(x1), sc(y1)], fill=(24, 33, 49), width=sc(1))
-        d.line([sc(x0), sc((y0 + y1) // 2), sc(x1), sc((y0 + y1) // 2)], fill=(18, 25, 38), width=sc(1))
+        x0, y0 = box[2] - 246, box[1] + 48
+        x1, y1 = box[2] - 26, box[1] + 108
+        d.line([sc(x0), sc(y1), sc(x1), sc(y1)], fill=GRID, width=sc(1))
+        d.line([sc(x0), sc((y0 + y1) // 2), sc(x1), sc((y0 + y1) // 2)], fill=GRID, width=sc(1))
 
-    # foveal selection map backdrop
-    mx0, my0 = MX, MY
-    d.rounded_rectangle([sc(mx0 - 6), sc(my0 - 6), sc(mx0 + MAP_W + 6), sc(my0 + MAP_H + 6)], radius=8,
-                        fill=(9, 13, 21), outline=(22, 30, 45), width=sc(1))
+    # router map frame
+    rect((MX - 5, MY - 5, MX + MAP_W + 5, MY + MAP_H + 5), radius=4,
+         fill=INSET, outline=GRID, width=sc(1))
 
-    # class rows (static labels + bar tracks)
-    y = CARD_CLS[1] + 46
+    # class rows: static label + track
+    y = CARD_CLS[1] + 50
     for c in CLS_ORDER:
         col = CLASS_COLORS[c]
-        d.rounded_rectangle([sc(RX0 + 26), sc(y + 3), sc(RX0 + 38), sc(y + 15)], radius=4, fill=col)
-        text(RX0 + 48, y - 1, c, "mono", 15, TEXT)
-        d.rounded_rectangle([sc(RX0 + 150), sc(y + 3), sc(RX0 + 606), sc(y + 14)], radius=5,
-                            fill=(22, 30, 45))
-        y += 31
-    text(RX0 + 24, CARD_CLS[1] + 198, "centerness × class prob ≥ threshold · 3×3 max-pool (no NMS)",
-         "sans", 12, FAINT)
+        text(RX0 + 24, y, c, "mono", 13, col)
+        rect((RX0 + 112, y + 9, RX0 + 560, y + 11), radius=1, fill=GRID)
+        y += 30
+    text(RX0 + 24, CARD_CLS[3] - 26, "centerness × class prob ≥ threshold · 3×3 max-pool",
+         "sans", 10.5, FAINT)
 
-    # ---- JSON card ---------------------------------------------------------
-    rect(JSON_BOX, radius=16, fill=CARD, outline=BORDER, width=2)
-    d.rounded_rectangle([sc(JSON_BOX[0] + 24), sc(JSON_BOX[1] + 17), sc(JSON_BOX[0] + 28),
-                         sc(JSON_BOX[1] + 33)], radius=2, fill=CYAN)
-    text(JSON_BOX[0] + 38, JSON_BOX[1] + 15, "LIVE JSON", "monob", 12, MUTED)
-    text(JSON_BOX[0] + 122, JSON_BOX[1] + 15, "Set-of-Mark payload · foveal tokens + cache / fast path + detections",
-         "sans", 12, FAINT)
+    # ---- JSON card --------------------------------------------------------
+    rect(JSON_BOX, radius=8, fill=PANEL, outline=BORDER, width=2)
+    text(JSON_BOX[0] + 24, JSON_BOX[1] + 18, "LIVE PAYLOAD", "monob", 10, FAINT, spacing=1.4)
+    text(JSON_BOX[0] + 150, JSON_BOX[1] + 18, "Set-of-Mark JSON · tokens + delta cache + detections",
+         "sans", 11.5, FAINT)
     xm = (JSON_BOX[0] + JSON_BOX[2]) // 2
-    d.line([sc(xm), sc(JSON_BOX[1] + 48), sc(xm), sc(JSON_BOX[3] - 16)], fill=(22, 30, 45), width=sc(1))
-    d.line([sc(JSON_BOX[0] + 24), sc(JSON_BOX[1] + 46), sc(JSON_BOX[2] - 24), sc(JSON_BOX[1] + 46)],
-           fill=(22, 30, 45), width=sc(1))
+    d.line([sc(xm), sc(JSON_BOX[1] + 46), sc(xm), sc(JSON_BOX[3] - 18)], fill=GRID, width=sc(1))
+    d.line([sc(JSON_BOX[0] + 24), sc(JSON_BOX[1] + 44), sc(JSON_BOX[2] - 24), sc(JSON_BOX[1] + 44)],
+           fill=GRID, width=sc(1))
 
     return img.resize((CW, CH), Image.LANCZOS)
 
@@ -320,7 +297,7 @@ def erode(m: np.ndarray) -> np.ndarray:
 
 
 def order_detections(dets):
-    """Reading-order Set-of-Mark IDs (row bands of 40 px, then x)."""
+    """Reading-order Set-of-Mark IDs (row bands of 44 px, then x)."""
     out = sorted(dets, key=lambda z: (int(z["box"][1] // 44), z["box"][0]))
     res = []
     for i, z in enumerate(out):
@@ -352,7 +329,14 @@ def text_tile(text: str, kind: str, size: int, color):
 
 
 def draw_text(img: Image.Image, x: float, y: float, text: str, kind: str, size: int, color,
-              anchor: str = "la"):
+              anchor: str = "la", spacing: float = 0.0):
+    if spacing:
+        cx = x
+        for ch in text:
+            tile, mask, w = text_tile(ch, kind, size, color)
+            img.paste(tile, (int(round(cx)), int(round(y))), mask)
+            cx += text_w(ch, kind, size) + spacing
+        return
     tile, mask, w = text_tile(text, kind, size, color)
     if anchor == "ra":
         x -= w - 2
@@ -375,7 +359,7 @@ class Renderer:
         self.static = build_static(meta)
         self.panel_mask = Image.new("L", (PANEL_W, PANEL_H), 0)
         ImageDraw.Draw(self.panel_mask).rounded_rectangle(
-            [0, 0, PANEL_W - 1, PANEL_H - 1], radius=11, fill=255)
+            [0, 0, PANEL_W - 1, PANEL_H - 1], radius=8, fill=255)
 
     # ------------------------------------------------------------------ panel
     def render_panel(self, live: Image.Image, dets, sel_idx, grid, chg_mask, k_active, t: float):
@@ -388,17 +372,17 @@ class Renderer:
         sm = sm.reshape(ht, wt)
         chg = np.asarray(chg_mask, dtype=bool).reshape(ht, wt)
 
-        # tile-resolution light map (additive tint): cyan = foveal Top-M tiles,
-        # amber = tiles re-WHT'd by the Temporal Delta cache this frame.
+        # tile-resolution light map: warm amber = selected foveal tiles,
+        # pale white = tiles re-WHT'd by the delta cache this frame.
         light = np.zeros((ht, wt, 3), np.float32)
-        light[sm] += np.array([6, 40, 62], np.float32)
-        light[sm & ~erode(sm)] += np.array([34, 140, 196], np.float32)
-        light[chg] += np.array([110, 78, 8], np.float32)
-        light[chg & ~erode(chg)] += np.array([255, 178, 48], np.float32)
+        light[sm] += np.array([30, 24, 14], np.float32)
+        light[sm & ~erode(sm)] += np.array([150, 120, 68], np.float32)
+        light[chg] += np.array([26, 26, 24], np.float32)
+        light[chg & ~erode(chg)] += np.array([235, 230, 215], np.float32)
         light = np.clip(light, 0, 255).astype(np.uint8)
         light_up = np.asarray(Image.fromarray(light, "RGB").resize((PW, PH), Image.BILINEAR),
                               dtype=np.float32)
-        mul = np.where(sm, 1.0, 0.45).astype(np.float32)
+        mul = np.where(sm, 1.0, 0.42).astype(np.float32)
         mul_up = np.asarray(Image.fromarray(mul).resize((PW, PH), Image.BILINEAR), dtype=np.float32)
         out = base_f * mul_up[..., None] + light_up
         np.clip(out, 0, 255, out=out)
@@ -414,23 +398,23 @@ class Renderer:
             x1, y1, x2, y2 = [v * S for v in det["box"]]
             x1 = max(1.0, min(PW - 2.0, x1)); y1 = max(1.0, min(PH - 2.0, y1))
             x2 = max(x1 + 2.0, min(PW - 2.0, x2)); y2 = max(y1 + 2.0, min(PH - 2.0, y2))
-            col = CLASS_COLORS.get(det["type"], (255, 255, 255))
-            d.rounded_rectangle([x1, y1, x2, y2], radius=3, outline=col + (245,), width=2)
+            col = CLASS_COLORS.get(det["type"], WHITE)
+            d.rounded_rectangle([x1, y1, x2, y2], radius=2, outline=col + (235,), width=2)
             boxes.append((det, (x1, y1, x2, y2), col))
 
-        # safe-click rings (confident detections only, to limit clutter)
+        # safe-click rings (confident detections only)
         for det, bb, col in boxes:
             if det["score"] < 0.42:
                 continue
             cx, cy = det["click"][0] * S, det["click"][1] * S
-            r = 4.0
-            d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 255, 255, 235), width=1)
-            d.ellipse([cx - 1, cy - 1, cx + 1, cy + 1], fill=(255, 255, 255, 245))
+            r = 3.6
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=WHITE + (230,), width=1)
+            d.ellipse([cx - 1, cy - 1, cx + 1, cy + 1], fill=WHITE + (245,))
             for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                 d.line([cx + dx * r, cy + dy * r, cx + dx * (r + 3), cy + dy * (r + 3)],
-                       fill=(255, 255, 255, 215), width=1)
+                       fill=WHITE + (200,), width=1)
 
-        # numbered labels: try full text, then compact, with a placed-rect ledger
+        # numbered labels: dark hairline pill + class-coloured text
         placed = []
         labels = []
         rect_h = 14
@@ -458,25 +442,28 @@ class Renderer:
                     labels.append((text, cand, col))
                     break
         for text, (rx, ly, rx2, ly2), col in labels:
-            d.rounded_rectangle([rx, ly, rx2, ly2], radius=3, fill=col + (240,))
+            d.rounded_rectangle([rx, ly, rx2, ly2], radius=2, fill=DARK + (242,),
+                                outline=col + (170,), width=1)
 
-        # in-panel pills (backgrounds here, text after compositing)
+        # in-panel labels: LIVE pill + active tile count
         f_p = font("monob", 11)
-        txt = "● LIVE  ·  Δ-WHT cache" if self.use_delta else "● LIVE  ·  fast v3 path"
+        txt = "LIVE  ·  Δ-WHT cache" if self.use_delta else "LIVE  ·  fast v3 path"
         tw = d.textlength(txt, font=f_p)
-        d.rounded_rectangle([12, 12, 12 + tw + 18, 34], radius=7, fill=(5, 8, 14, 248),
-                            outline=(40, 52, 72, 255), width=1)
+        d.rounded_rectangle([14, 14, 14 + tw + 34, 36], radius=4, fill=DARK + (240,),
+                            outline=BORDER + (255,), width=1)
+        d.ellipse([22, 22, 28, 28], fill=ACCENT + (255,))
         n_tiles = ht * wt
-        txt2 = f"Δ active {k_active} / {n_tiles} tiles" if self.use_delta else "full-frame recompute · no delta cache"
+        txt2 = (f"Δ active {k_active} / {n_tiles} tiles" if self.use_delta
+                else "full-frame recompute · no delta cache")
         tw2 = d.textlength(txt2, font=f_p)
-        d.rounded_rectangle([PW - tw2 - 30, PH - 34, PW - 12, PH - 12], radius=7,
-                            fill=(5, 8, 14, 248), outline=(110, 82, 16, 255), width=1)
+        d.rounded_rectangle([PW - tw2 - 30, PH - 34, PW - 14, PH - 12], radius=4,
+                            fill=DARK + (240,), outline=BORDER + (255,), width=1)
 
         panel = Image.alpha_composite(panel.convert("RGBA"), ov).convert("RGB")
         for text, (rx, ly, rx2, ly2), col in labels:
-            draw_text(panel, rx + 4, ly - 2, text, "monob", 10, DARK)
-        draw_text(panel, 20, 13, txt, "monob", 11, (240, 246, 255))
-        draw_text(panel, PW - tw2 - 21, PH - 32, txt2, "monob", 11, (255, 216, 120))
+            draw_text(panel, rx + 4, ly - 3, text, "monob", 10, col)
+        draw_text(panel, 34, 18, txt, "monob", 10.5, TEXT)
+        draw_text(panel, PW - tw2 - 22, PH - 31, txt2, "monob", 10.5, ACCENT)
         return panel
 
     # ------------------------------------------------------------- sparklines
@@ -487,10 +474,10 @@ class Renderer:
             return
         v = np.asarray(values[-150:], dtype=np.float64)
         lo, hi = float(v.min()), float(v.max())
-        pad = (hi - lo) * 0.12 + 1e-6
+        pad = (hi - lo) * 0.14 + 1e-6
         lo -= pad; hi += pad
         n = len(v)
-        spanx = (x1 - x0 - 8)
+        spanx = (x1 - x0 - 6)
         pts = [(x0 + i * spanx / (n - 1), y1 - (val - lo) / (hi - lo) * (y1 - y0 - 4) - 1)
                for i, val in enumerate(v)]
         if len(pts) >= 2:
@@ -498,86 +485,84 @@ class Renderer:
             d.polygon(area, fill=fill_rgb)
         d.line(pts, fill=color, width=2, joint="curve")
         ex, ey = pts[-1]
-        d.ellipse([ex - 3, ey - 3, ex + 3, ey + 3], fill=color)
+        d.ellipse([ex - 2.5, ey - 2.5, ex + 2.5, ey + 2.5], fill=color)
 
     # ------------------------------------------------------------- full frame
     def frame(self, idx, t, live, dets, sel_idx, grid, chg_mask, k_active, lat_ms, active_frac,
               spark_lat, spark_act, counts, dets_all, total_dets):
         img = self.static.copy()
-        # panel
         panel = self.render_panel(live, dets, sel_idx, grid, chg_mask, k_active, t)
         img.paste(panel, (PANEL_X, PANEL_Y), self.panel_mask)
         d = ImageDraw.Draw(img)
 
-        # ---------------- latency card
+        # ---------------- latency card -------------------------------------
         bx = CARD_LAT
         txt = f"{lat_ms:.1f}"
-        draw_text(img, bx[0] + 22, bx[1] + 36, txt, "monob", 50, CYAN)
-        tw = text_w(txt, "monob", 50)
-        draw_text(img, bx[0] + 32 + tw, bx[1] + 58, "ms", "monom", 21, MUTED)
-        lat_sub = ("Δ-WHT step + decode + Set-of-Mark · EMA · GPU-synced" if self.use_delta
-                   else "fast forward + Top-K + CPU dedup + Set-of-Mark · EMA · GPU-synced")
-        draw_text(img, bx[0] + 24, bx[1] + 99, lat_sub, "sans", 13, MUTED)
-        self.spark(d, (bx[2] - 250, bx[1] + 40, bx[2] - 24, bx[1] + 116), spark_lat, CYAN,
-                   mix(CARD, CYAN, 0.13))
+        draw_text(img, bx[0] + 22, bx[1] + 38, txt, "monom", 52, ACCENT)
+        tw = text_w(txt, "monom", 52)
+        draw_text(img, bx[0] + 30 + tw, bx[1] + 66, "ms", "mono", 17, MUTED)
+        lat_sub = ("Δ-WHT step + decode + SoM · EMA · GPU-synced" if self.use_delta
+                   else "fast forward + Top-K + CPU dedup · EMA · GPU-synced")
+        draw_text(img, bx[0] + 24, bx[1] + 94, lat_sub, "sans", 11.5, MUTED)
+        self.spark(d, (bx[2] - 246, bx[1] + 48, bx[2] - 26, bx[1] + 108), spark_lat, ACCENT,
+                   (27, 23, 16))
 
-        # ---------------- delta cache / fast-path card
+        # ---------------- delta cache / fast-path card ----------------------
         bx = CARD_DEL
         n_tiles = grid[0] * grid[1]
         if self.use_delta:
             pct = active_frac * 100.0
             ptxt = f"{pct:.2f}%" if pct < 1.0 else f"{pct:.1f}%"
-            draw_text(img, bx[0] + 22, bx[1] + 40, ptxt, "monob", 44, AMBER)
-            tw = text_w(ptxt, "monob", 44)
-            draw_text(img, bx[0] + 32 + tw, bx[1] + 61, "tiles", "monom", 18, MUTED)
+            draw_text(img, bx[0] + 22, bx[1] + 40, ptxt, "monom", 44, TEXT)
+            tw = text_w(ptxt, "monom", 44)
+            draw_text(img, bx[0] + 30 + tw, bx[1] + 62, "tiles", "mono", 15, MUTED)
             if self.full_ms and self.delta_ms:
-                sub = f"K = {k_active} / {n_tiles} re-WHT'd · full {self.full_ms:.0f} ms → Δ {self.delta_ms:.1f} ms"
+                sub = f"K = {k_active} / {n_tiles} re-WHT'd  ·  full {self.full_ms:.0f} → Δ {self.delta_ms:.1f} ms"
             else:
-                sub = f"K = {k_active} / {n_tiles} re-WHT'd · {n_tiles - k_active} reused"
-            draw_text(img, bx[0] + 24, bx[1] + 99, sub, "sans", 13, MUTED)
-            self.spark(d, (bx[2] - 250, bx[1] + 40, bx[2] - 24, bx[1] + 116), spark_act, AMBER,
-                       mix(CARD, AMBER, 0.13))
+                sub = f"K = {k_active} / {n_tiles} re-WHT'd  ·  {n_tiles - k_active} reused"
+            draw_text(img, bx[0] + 24, bx[1] + 96, sub, "sans", 11.5, MUTED)
+            self.spark(d, (bx[2] - 246, bx[1] + 48, bx[2] - 26, bx[1] + 108), spark_act, ACCENT,
+                       (27, 23, 16))
         else:
-            draw_text(img, bx[0] + 22, bx[1] + 40, "FULL", "monob", 40, AMBER)
-            tw = text_w("FULL", "monob", 40)
-            draw_text(img, bx[0] + 28 + tw, bx[1] + 59, "frame", "monom", 18, MUTED)
-            sub = "no delta cache · every frame recomputed (default on sm_80+)"
-            draw_text(img, bx[0] + 24, bx[1] + 99, sub, "sans", 13, MUTED)
-            self.spark(d, (bx[2] - 250, bx[1] + 40, bx[2] - 24, bx[1] + 116), spark_lat, AMBER,
-                       mix(CARD, AMBER, 0.13))
+            draw_text(img, bx[0] + 22, bx[1] + 40, "FULL", "monom", 42, TEXT)
+            tw = text_w("FULL", "monom", 42)
+            draw_text(img, bx[0] + 28 + tw, bx[1] + 62, "frame", "mono", 15, MUTED)
+            draw_text(img, bx[0] + 24, bx[1] + 96, "no delta cache · every frame recomputed (default sm_80+)",
+                      "sans", 11.5, MUTED)
+            self.spark(d, (bx[2] - 246, bx[1] + 48, bx[2] - 26, bx[1] + 108), spark_lat, ACCENT,
+                       (27, 23, 16))
 
-        # ---------------- router card
+        # ---------------- router card ---------------------------------------
         bx = CARD_ROU
-        draw_text(img, bx[0] + 22, bx[1] + 40, "512", "monob", 44, GREEN)
-        tw = text_w("512", "monob", 44)
-        draw_text(img, bx[0] + 22 + tw + 8, bx[1] + 56, "+ 64", "monom", 22, MUTED)
-        draw_text(img, bx[0] + 24, bx[1] + 99, "foveal tokens + 8×8 periphery · 92.9% of tiles pruned",
-                  "sans", 13, MUTED)
+        draw_text(img, bx[0] + 22, bx[1] + 40, "512", "monom", 44, TEXT)
+        tw = text_w("512", "monom", 44)
+        draw_text(img, bx[0] + 28 + tw, bx[1] + 60, "+ 64", "mono", 19, MUTED)
+        draw_text(img, bx[0] + 24, bx[1] + 106, "foveal + periphery · 92.9% of tiles pruned",
+                  "sans", 11.5, MUTED)
         ht, wt = grid
         mm = np.empty((ht, wt, 3), np.uint8)
-        mm[:, :] = (20, 28, 42)
+        mm[:, :] = (26, 28, 32)
         s = np.zeros(ht * wt, bool)
         s[np.asarray(sel_idx, dtype=np.int64)] = True
-        mm.reshape(-1, 3)[s] = (56, 189, 248)
+        mm.reshape(-1, 3)[s] = ACCENT
         img.paste(Image.fromarray(mm, "RGB").resize((MAP_W, MAP_H), Image.NEAREST), (MX, MY))
 
-        # ---------------- classes card
+        # ---------------- detections card -----------------------------------
         bx = CARD_CLS
-        y = bx[1] + 44
-        f_c = font("monom", 16)
+        y = bx[1] + 48
         for c in CLS_ORDER:
             col = CLASS_COLORS[c]
             n = int(counts.get(c, 0))
-            bar = int(min(1.0, n / 12.0) * 450)
+            bar = int(min(1.0, n / 12.0) * 448)
             if bar > 0:
-                d.rounded_rectangle([RX0 + 150, y + 3, RX0 + 150 + bar, y + 14], radius=5, fill=col)
-            draw_text(img, RX0 + 634 - text_w(str(n), "monom", 16), y - 4, str(n), "monom", 16, TEXT)
-            y += 31
+                d.rounded_rectangle([RX0 + 112, y + 8, RX0 + 112 + bar, y + 12], radius=2, fill=col)
+            draw_text(img, RX0 + 584 - text_w(str(n), "monom", 14), y - 2, str(n), "monom", 14, TEXT)
+            y += 30
 
-        # ---------------- JSON card
+        # ---------------- JSON card -----------------------------------------
         bx = JSON_BOX
         head_r = f"frame {idx:03d} · t = {t:.2f} s · score ≥ {self.thr:.2f} · {total_dets} elements"
-        draw_text(img, bx[2] - 24 - text_w(head_r, "mono", 12), bx[1] + 15, head_r, "mono", 12, FAINT)
+        draw_text(img, bx[2] - 24 - text_w(head_r, "mono", 11), bx[1] + 18, head_r, "mono", 11, FAINT)
         n_det_all = len(dets_all)
         lines = [
             "{",
@@ -602,12 +587,12 @@ class Renderer:
         xs = [bx[0] + 26, (bx[0] + bx[2]) // 2 + 18]
         for ccol, x0 in zip(cols, xs):
             for li, ln in enumerate(ccol):
-                fill = (204, 218, 236)
+                fill = (128, 133, 140)
                 if '"type"' in ln:
-                    fill = (226, 234, 248)
+                    fill = (206, 207, 202)
                 elif li == 0 or ln.lstrip().startswith(('}', ']', '"')):
-                    fill = (146, 164, 190)
-                draw_text(img, x0, bx[1] + 53 + li * 16, ln, "mono", 12, fill)
+                    fill = (112, 118, 126)
+                draw_text(img, x0, bx[1] + 54 + li * 16, ln, "mono", 11, fill)
         return img
 
 
@@ -622,7 +607,7 @@ def to_tensor(img: Image.Image, device) -> torch.Tensor:
 @torch.no_grad()
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--weights", default="weights/ui_v2_best.pt")
+    ap.add_argument("--weights", default="weights/ui_v3_best.pt")
     ap.add_argument("--image", default="assets/demo_screen.jpg")
     ap.add_argument("--kernel", default="auto", choices=["auto", "torch", "triton"])
     ap.add_argument("--precision", default="auto", choices=["auto", "fp32", "bf16"])
@@ -637,7 +622,7 @@ def main():
     ap.add_argument("--full-ms", type=float, default=None, help="measured full-recompute ms (from bench_delta)")
     ap.add_argument("--delta-ms", type=float, default=None, help="measured delta ms (from bench_delta)")
     ap.add_argument("--label", default="full")
-    ap.add_argument("--out", default="demo_out/demo.mp4")
+    ap.add_argument("--out", default="demo_out/v3_demo.mp4")
     ap.add_argument("--poster-t", type=float, default=7.3)
     ap.add_argument("--stills", default="2.2,5.2,7.3,8.55,12.5")
     ap.add_argument("--gif", action="store_true")
@@ -685,11 +670,13 @@ def main():
     x0 = to_tensor(base, device)
     with torch.no_grad():
         out0 = model(x0)
+
     def fast_decode_out(o):
         cand = pool_topk(o, k=64, coarse_k=coarse_k)
         raw_i = decode_candidates(cand[0].detach().cpu().numpy(), score_thr=args.score_thr,
                                   dedup_iou=args.dedup_iou)
         return raw_i
+
     dets0 = order_detections(scale_detections(fast_decode_out(out0), H, W, ph, pw, score_thr=0.0))
     if dets0:
         print("base full-frame detections:", len(dets0), "m=", out0["m"], flush=True)
@@ -760,12 +747,12 @@ def main():
         counts = {}
         for z in dets:
             counts[z["type"]] = counts.get(z["type"], 0) + 1
-        # fade in/out handled by simple luminance blend on the composited frame
-        fr = renderer.frame(i, t, live, dets, out["sel_idx"][0].cpu().numpy(), out["grid"],
-                            info["changed_mask"].cpu().numpy() if torch.is_tensor(info.get("changed_mask"))
-                            else (np.asarray(info["changed_mask"]) if "changed_mask" in info else chg_zero),
-                            k_active, lat_ms, active_frac,
-                            spark_lat, spark_act, counts, dets, len(dets))
+        fr = renderer.frame(
+            i, t, live, dets, out["sel_idx"][0].cpu().numpy(), out["grid"],
+            info["changed_mask"].cpu().numpy() if torch.is_tensor(info.get("changed_mask"))
+            else (np.asarray(info["changed_mask"]) if "changed_mask" in info else chg_zero),
+            k_active, lat_ms, active_frac,
+            spark_lat, spark_act, counts, dets, len(dets))
         # intro / outro fade
         fade = 1.0
         if i < 10:

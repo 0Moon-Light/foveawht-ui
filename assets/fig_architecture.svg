@@ -1,125 +1,114 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 728" width="1640" height="728" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C1220"/><stop offset="1" stop-color="#080B12"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9,5 L0,9.4 z" fill="#5B6D88"/></marker><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter></defs>
-<rect width="1640" height="728" fill="url(#bg)"/>
-<text x="28" y="34" font-size="13" fill="#8694AA" font-weight="bold" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.6">1 · SPECTRAL FRONT-END  +  SPATIAL ROUTER  +  COARSE CARD HEAD</text>
-<g filter="url(#sh)"><rect x="28" y="46" width="232" height="152" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M42, 47 h30" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round"/>
-<text x="50" y="79" font-size="19" fill="#E7EEF8" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Screen input</text>
-<text x="50" y="101" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">RGB · 1920×1080 (replicate-pad)</text>
-<text x="50" y="122" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">8 pt → 16 px tiles</text>
-<text x="50" y="143" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">120 × 68 = 8160 tiles</text>
-<text x="50" y="164" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">batch 1 · raw [0, 1] floats</text>
-<line x1="260" y1="122" x2="294" y2="122" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<g filter="url(#sh)"><rect x="296" y="46" width="316" height="152" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M310, 47 h30" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
-<text x="318" y="79" font-size="19" fill="#38BDF8" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Fused Spectral Stem</text>
-<text x="318" y="101" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">RGB → YCoCg → 16×16 block WHT</text>
-<text x="318" y="122" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">H₁₆ · X · H₁₆  → 768 coeffs / tile</text>
-<text x="318" y="143" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">one Triton kernel · BF16 tl.dot</text>
-<text x="318" y="164" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">FP32 accumulate · 0 parameters</text>
-<line x1="612" y1="122" x2="646" y2="122" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<g filter="url(#sh)"><rect x="648" y="46" width="214" height="152" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M662, 47 h30" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round"/>
-<text x="670" y="79" font-size="19" fill="#E7EEF8" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Token projection</text>
-<text x="670" y="101" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Linear 768 → 192</text>
-<text x="670" y="122" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">LayerNorm</text>
-<text x="670" y="143" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">grid 120 × 68 × 192</text>
-<line x1="862" y1="122" x2="896" y2="122" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<g filter="url(#sh)"><rect x="898" y="46" width="240" height="152" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M912, 47 h30" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round"/>
-<text x="920" y="79" font-size="19" fill="#E7EEF8" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Periphery ∥ branch</text>
-<text x="920" y="101" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">8×8 adaptive avg-pool</text>
-<text x="920" y="122" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">→ 64 layout tokens</text>
-<text x="920" y="143" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">always kept (global context)</text>
-<line x1="1138" y1="122" x2="1176" y2="122" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<g filter="url(#sh)"><rect x="1178" y="46" width="434" height="152" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M1192, 47 h30" stroke="#34D399" stroke-width="3.5" stroke-linecap="round"/>
-<text x="1200" y="79" font-size="19" fill="#34D399" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Spatial router + coarse card head</text>
-<text x="1200" y="101" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">tile grid → DWConv 3×3 (d=1,2) + 1×1 → 64 ch</text>
-<text x="1200" y="122" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">focal γ=2 + pairwise InfoNCE ranking</text>
-<text x="1200" y="143" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">top-M = 512 hard top-k  →  92.9 % pruned</text>
-<text x="1200" y="164" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">8×8 coarse card head → 64 extra tokens</text>
-<g filter="url(#sh)"><rect x="28" y="220" width="1584" height="96" rx="14" fill="#100E0A" stroke="#3B2E12" stroke-width="1.5"/></g>
-<path d="M42, 221 h30" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
-<text x="52" y="251" font-size="18" fill="#FBBF24" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Temporal Delta-WHT cache</text>
-<text x="382" y="251" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">live video: cache 768-d WHT + tokens per tile, transform only what moved</text>
-<rect x="52" y="264" width="200" height="40" rx="9" fill="#15130D" stroke="#3B2E12" stroke-width="1"/>
-<text x="64" y="281" font-size="12.5" fill="#FBBF24" font-weight="bold" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">frame t</text>
-<text x="64" y="297" font-size="11.5" fill="#C9B98F" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">pixel tensor on GPU</text>
-<rect x="242" y="264" width="200" height="40" rx="9" fill="#15130D" stroke="#3B2E12" stroke-width="1"/>
-<text x="254" y="281" font-size="12.5" fill="#FBBF24" font-weight="bold" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">tile diff</text>
-<text x="254" y="297" font-size="11.5" fill="#C9B98F" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">mean &amp; max |xₜ − xₜ₋₁| / tile</text>
-<line x1="228" y1="284" x2="238" y2="284" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<rect x="476" y="264" width="200" height="40" rx="9" fill="#15130D" stroke="#3B2E12" stroke-width="1"/>
-<text x="488" y="281" font-size="12.5" fill="#FBBF24" font-weight="bold" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">thresholds</text>
-<text x="488" y="297" font-size="11.5" fill="#C9B98F" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">mean &gt; τ  OR  max &gt; τ_max</text>
-<line x1="462" y1="284" x2="472" y2="284" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<rect x="714" y="264" width="200" height="40" rx="9" fill="#15130D" stroke="#3B2E12" stroke-width="1"/>
-<text x="726" y="281" font-size="12.5" fill="#FBBF24" font-weight="bold" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">K changed tiles</text>
-<text x="726" y="297" font-size="11.5" fill="#C9B98F" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">WHT + Linear + LN on K patches only</text>
-<line x1="700" y1="284" x2="710" y2="284" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<rect x="1034" y="264" width="200" height="40" rx="9" fill="#15130D" stroke="#3B2E12" stroke-width="1"/>
-<text x="1046" y="281" font-size="12.5" fill="#FBBF24" font-weight="bold" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">refresh grid</text>
-<text x="1046" y="297" font-size="11.5" fill="#C9B98F" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">reuse cached tokens for 8160 − K tiles</text>
-<line x1="1020" y1="284" x2="1030" y2="284" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<rect x="1316" y="264" width="200" height="40" rx="9" fill="#15130D" stroke="#3B2E12" stroke-width="1"/>
-<text x="1328" y="281" font-size="12.5" fill="#FBBF24" font-weight="bold" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">backbone + decode</text>
-<text x="1328" y="297" font-size="11.5" fill="#C9B98F" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">every frame · optional frame gate</text>
-<line x1="1302" y1="284" x2="1312" y2="284" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<text x="28" y="352" font-size="13" fill="#8694AA" font-weight="bold" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.6">2 · FOVEAL BACKBONE  —  4 TRANSFORMER BLOCKS ON 512 + 64 = 576 TOKENS</text>
-<g filter="url(#sh)"><rect x="28" y="364" width="430" height="150" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M42, 365 h30" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
-<text x="50" y="397" font-size="19" fill="#FBBF24" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Shifted Sequency Gate</text>
-<text x="50" y="419" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">16-ch block WHT → roll(s, shift) → ×(γ + σ(Wg·x)) → WHT⁻¹</text>
-<text x="50" y="440" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">shift = (1 + 3·layer) mod 16</text>
-<text x="50" y="461" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">residual add  ·  ~0 extra FLOPs (fixed 16×16 H)</text>
-<line x1="458" y1="439" x2="498" y2="439" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<g filter="url(#sh)"><rect x="500" y="364" width="456" height="150" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M514, 365 h30" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
-<text x="522" y="397" font-size="19" fill="#38BDF8" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">2D normalized RoPE attention</text>
-<text x="522" y="419" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">coords (x/W, y/H) ∈ [0,1]², 6 heads</text>
-<text x="522" y="440" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">frequencies 1 → 64 cycles per screen</text>
-<text x="522" y="461" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">same weights at 1080p / 2K / 4K</text>
-<text x="522" y="482" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">foveal + periphery attend jointly</text>
-<line x1="956" y1="439" x2="996" y2="439" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<g filter="url(#sh)"><rect x="998" y="364" width="356" height="150" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M1012, 365 h30" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round"/>
-<text x="1020" y="397" font-size="19" fill="#E7EEF8" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">FFN + pre-LayerNorm</text>
-<text x="1020" y="419" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Linear 192 → 384 → 192, GELU</text>
-<text x="1020" y="440" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">residual adds around every sub-block</text>
-<text x="1020" y="461" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">× 4 blocks  ·  1.58 M params total</text>
-<line x1="1354" y1="439" x2="1394" y2="439" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<g filter="url(#sh)"><rect x="1396" y="384" width="216" height="110" rx="14" fill="#0B1019" stroke="#1B2435" stroke-width="1.5"/></g>
-<text x="1504" y="412" font-size="13.5" fill="#E7EEF8" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">token state → head</text>
-<text x="1504" y="434" font-size="12.5" fill="#34D399" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="middle">512 foveal (gated)</text>
-<text x="1504" y="452" font-size="12.5" fill="#94A3B8" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="middle">+ 64 periphery</text>
-<text x="1504" y="470" font-size="12.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="middle">dim 192</text>
-<text x="28" y="556" font-size="13" fill="#8694AA" font-weight="bold" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.6">3 · ANCHOR-FREE HEADS  →  FIXED TOP-K PACKING  →  CLASS-AWARE CPU DEDUP</text>
-<g filter="url(#sh)"><rect x="28" y="568" width="452" height="132" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M42, 569 h30" stroke="#A78BFA" stroke-width="3.5" stroke-linecap="round"/>
-<text x="50" y="601" font-size="19" fill="#C4B5FD" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Foveal + coarse card head</text>
-<text x="50" y="623" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">centerness · (l, t, r, b) · 5 classes · safe click (x, y)</text>
-<text x="50" y="644" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">512 foveal tokens + 64 coarse card tokens</text>
-<text x="50" y="665" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">boxes normalized to padded canvas</text>
-<line x1="480" y1="634" x2="520" y2="634" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<g filter="url(#sh)"><rect x="522" y="568" width="452" height="132" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M536, 569 h30" stroke="#A78BFA" stroke-width="3.5" stroke-linecap="round"/>
-<text x="544" y="601" font-size="19" fill="#C4B5FD" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">In-graph 3×3 max-pool + fixed Top-K</text>
-<text x="544" y="623" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">local-max → top-64 foveal + top-8 coarse</text>
-<text x="544" y="644" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">CUDA Graph packs [1, 72, 10] candidates</text>
-<text x="544" y="665" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">tiny D2H · CPU threshold + class-aware IoU dedup</text>
-<line x1="974" y1="634" x2="1014" y2="634" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<g filter="url(#sh)"><rect x="1016" y="568" width="300" height="132" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M1030, 569 h30" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
-<text x="1038" y="601" font-size="19" fill="#38BDF8" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">Set-of-Mark payload</text>
-<text x="1038" y="623" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">JSON: id, type, score, box, click</text>
-<text x="1038" y="644" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">IDs in reading order</text>
-<text x="1038" y="665" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">matches the 15 s demo HUD</text>
-<line x1="1316" y1="634" x2="1356" y2="634" stroke="#5B6D88" stroke-width="2.2" marker-end="url(#arr)"/>
-<g filter="url(#sh)"><rect x="1358" y="568" width="254" height="132" rx="14" fill="#0D121C" stroke="#1B2435" stroke-width="1.5"/></g>
-<path d="M1372, 569 h30" stroke="#34D399" stroke-width="3.5" stroke-linecap="round"/>
-<text x="1380" y="601" font-size="19" fill="#34D399" font-weight="bold" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">demo_out / v3_demo.mp4</text>
-<text x="1380" y="623" font-size="13.5" fill="#E7EEF8" font-weight="normal" font-family="DejaVu Sans, Segoe UI, Helvetica, Arial, sans-serif" text-anchor="start">15 s · 1920×1080 · 30 fps</text>
-<text x="1380" y="644" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">live frame + Top-M overlay</text>
-<text x="1380" y="665" font-size="13.5" fill="#8694AA" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">latency · Δ tiles · SoM JSON</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800" width="1600" height="800" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="1600" height="800" rx="0" fill="#090A0C" stroke="none" stroke-width="1"/>
+<rect x="48" y="34" width="6" height="6" rx="1" fill="#D9B36C" stroke="none" stroke-width="1"/>
+<text x="64" y="42" font-size="21" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start" letter-spacing="0.2">FoveaWHT-UI v3</text>
+<text x="1552" y="41" font-size="11.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="end">1,661,524 params · 16 px spectral tiles · 512 + 64 tokens</text>
+<line x1="48" y1="60" x2="1552" y2="60" stroke="#24272D" stroke-width="1"/>
+<text x="48" y="78" font-size="10.5" fill="#D9B36C" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.2">01</text>
+<text x="82" y="78" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.2">FRONT-END · ROUTING</text>
+<rect x="48" y="92" width="286" height="116" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<text x="64" y="116" font-size="12.5" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">Input</text>
+<text x="64" y="137" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">RGB 1920×1080</text>
+<text x="64" y="154" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">120 × 68 = 8160 tiles</text>
+<text x="64" y="171" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">16 × 16 px, replicate-pad</text>
+<line x1="336" y1="150" x2="354" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<line x1="349" y1="146.5" x2="354" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<line x1="349" y1="153.5" x2="354" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<rect x="356" y="92" width="286" height="116" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<line x1="357" y1="104" x2="357" y2="196" stroke="#D9B36C" stroke-width="2"/>
+<text x="372" y="116" font-size="12.5" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">Fused WHT stem</text>
+<text x="372" y="137" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">YCoCg → 16×16 block WHT</text>
+<text x="372" y="154" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">768-d / tile, 0 params</text>
+<text x="372" y="171" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">Triton BF16 + FP32 accum.</text>
+<line x1="644" y1="150" x2="662" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<line x1="657" y1="146.5" x2="662" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<line x1="657" y1="153.5" x2="662" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<rect x="664" y="92" width="286" height="116" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<text x="680" y="116" font-size="12.5" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">Projection</text>
+<text x="680" y="137" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">Linear 768 → 192</text>
+<text x="680" y="154" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">LayerNorm</text>
+<text x="680" y="171" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">one token per tile</text>
+<line x1="952" y1="150" x2="970" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<line x1="965" y1="146.5" x2="970" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<line x1="965" y1="153.5" x2="970" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<rect x="972" y="92" width="286" height="116" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<line x1="973" y1="104" x2="973" y2="196" stroke="#D9B36C" stroke-width="2"/>
+<text x="988" y="116" font-size="12.5" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">Spatial router</text>
+<text x="988" y="137" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">tile grid → DWConv 3×3 d=1,2</text>
+<text x="988" y="154" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">focal γ=2 + pairwise rank</text>
+<text x="988" y="171" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">hard Top-M = 512 (92.9 % pruned)</text>
+<line x1="1260" y1="150" x2="1278" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<line x1="1273" y1="146.5" x2="1278" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<line x1="1273" y1="153.5" x2="1278" y2="150" stroke="#565C64" stroke-width="1.2"/>
+<rect x="1280" y="92" width="286" height="116" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<line x1="1281" y1="104" x2="1281" y2="196" stroke="#D9B36C" stroke-width="2"/>
+<text x="1296" y="116" font-size="12.5" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">Coarse card head</text>
+<text x="1296" y="137" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">8×8 adaptive avg-pool</text>
+<text x="1296" y="154" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">64 coarse tokens always kept</text>
+<text x="1296" y="171" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">8×8 head → large cards/modals</text>
+<text x="48" y="242" font-size="10.5" fill="#D9B36C" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.2">02</text>
+<text x="82" y="242" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.2">TEMPORAL DELTA-WHT CACHE · OPT-IN</text>
+<rect x="48" y="256" width="1504" height="98" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<text x="68.0" y="290" font-size="12" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">frame t</text>
+<text x="68.0" y="310" font-size="10" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">pixel tensor on GPU</text>
+<text x="414.0" y="296" font-size="14" fill="#565C64" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="end">→</text>
+<text x="430.0" y="290" font-size="12" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">tile diff</text>
+<text x="430.0" y="310" font-size="10" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">mean |Δ| &gt; τ  OR  max |Δ| &gt; τ_max</text>
+<text x="776.0" y="296" font-size="14" fill="#565C64" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="end">→</text>
+<text x="792.0" y="290" font-size="12" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">changed tiles only</text>
+<text x="792.0" y="310" font-size="10" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">re-WHT + projection on K patches</text>
+<text x="1138.0" y="296" font-size="14" fill="#565C64" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="end">→</text>
+<text x="1154.0" y="290" font-size="12" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">reuse cached tokens</text>
+<text x="1154.0" y="310" font-size="10" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">backbone + heads + decode every frame</text>
+<line x1="68" y1="324" x2="1532" y2="324" stroke="#1A1C20" stroke-width="1"/>
+<text x="68" y="342" font-size="10" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">Live stream: warm median 8 / 8160 tiles changed (0.098 %).  GTX 1650 FP32: 1.22× speedup, 0 / 90 detection mismatches.  RTX 5060 Ti BF16: 0.98× (no win) → off by default on sm_80+.</text>
+<text x="48" y="386" font-size="10.5" fill="#D9B36C" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.2">03</text>
+<text x="82" y="386" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start" letter-spacing="1.2">BACKBONE · HEADS · DECODE</text>
+<rect x="48" y="400" width="338" height="130" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<text x="64" y="424" font-size="12.5" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">Shifted sequency gate</text>
+<text x="64" y="445" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">block WHT 16 ch → per-channel gate</text>
+<text x="64" y="462" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">sequency roll (1 + 3·layer) mod 16</text>
+<text x="64" y="479" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">residual add · 0 extra FLOPs</text>
+<line x1="388" y1="465" x2="406" y2="465" stroke="#565C64" stroke-width="1.2"/>
+<line x1="401" y1="461.5" x2="406" y2="465" stroke="#565C64" stroke-width="1.2"/>
+<line x1="401" y1="468.5" x2="406" y2="465" stroke="#565C64" stroke-width="1.2"/>
+<rect x="408" y="400" width="338" height="130" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<text x="424" y="424" font-size="12.5" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">2D normalized RoPE attention</text>
+<text x="424" y="445" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">coords (x/W, y/H) ∈ [0, 1] · 6 heads</text>
+<text x="424" y="462" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">axial RoPE · same weights at 1080p / 2K / 4K</text>
+<text x="424" y="479" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">foveal + periphery attend jointly (SDPA)</text>
+<line x1="748" y1="465" x2="766" y2="465" stroke="#565C64" stroke-width="1.2"/>
+<line x1="761" y1="461.5" x2="766" y2="465" stroke="#565C64" stroke-width="1.2"/>
+<line x1="761" y1="468.5" x2="766" y2="465" stroke="#565C64" stroke-width="1.2"/>
+<rect x="768" y="400" width="338" height="130" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<text x="784" y="424" font-size="12.5" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">FFN + pre-LayerNorm</text>
+<text x="784" y="445" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">Linear 192 → 384 → 192 · GELU</text>
+<text x="784" y="462" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">residual around every sub-block</text>
+<text x="784" y="479" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">× 4 blocks · 1.66 M params total</text>
+<line x1="1108" y1="465" x2="1126" y2="465" stroke="#565C64" stroke-width="1.2"/>
+<line x1="1121" y1="461.5" x2="1126" y2="465" stroke="#565C64" stroke-width="1.2"/>
+<line x1="1121" y1="468.5" x2="1126" y2="465" stroke="#565C64" stroke-width="1.2"/>
+<rect x="1128" y="400" width="424" height="130" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<line x1="1129" y1="412" x2="1129" y2="518" stroke="#D9B36C" stroke-width="2"/>
+<text x="1144" y="424" font-size="12.5" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">Token state → heads</text>
+<text x="1144" y="445" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">512 foveal (gated) + 64 periphery</text>
+<text x="1144" y="462" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">centerness · box · 5 classes · click</text>
+<text x="1144" y="479" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">coarse 8×8 card head in parallel</text>
+<rect x="48" y="588" width="1504" height="112" rx="5" fill="#101113" stroke="#24272D" stroke-width="1"/>
+<text x="68.0" y="622" font-size="12" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">3×3 local max-pool</text>
+<text x="68.0" y="644" font-size="9.8" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">on foveal centerness · no full-grid NMS</text>
+<text x="414.0" y="626" font-size="14" fill="#565C64" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="end">→</text>
+<text x="430.0" y="622" font-size="12" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">fixed Top-K</text>
+<text x="430.0" y="644" font-size="9.8" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">top-64 foveal + top-8 coarse → [1, 72, 10]</text>
+<text x="776.0" y="626" font-size="14" fill="#565C64" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="end">→</text>
+<text x="792.0" y="622" font-size="12" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">CUDA Graph replay</text>
+<text x="792.0" y="644" font-size="9.8" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">stem + router + blocks + heads + pool + pack</text>
+<text x="1138.0" y="626" font-size="14" fill="#565C64" font-weight="normal" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="end">→</text>
+<text x="1154.0" y="622" font-size="12" fill="#ECECE8" font-weight="bold" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" text-anchor="start">CPU micro-dedup</text>
+<text x="1154.0" y="644" font-size="9.8" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">threshold · class-aware IoU 0.55 · pixel scale</text>
+<line x1="68" y1="658" x2="1532" y2="658" stroke="#1A1C20" stroke-width="1"/>
+<text x="68" y="678" font-size="10" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">CUDA Graph packs every candidate inside the graph; only the [1, 72, 10] tensor leaves → 2.24 ms e2e at 1920×1080 (BF16, RTX 5060 Ti).</text>
+<line x1="48" y1="736" x2="1552" y2="736" stroke="#24272D" stroke-width="1"/>
+<text x="48" y="762" font-size="10.5" fill="#8B9097" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="start">Measured (results/*.json):  val mAP@50 0.799  ·  card AP@50 0.662  ·  router recall 0.537  ·  real-test mAP@50 0.0022  (YOLO11n 0.090)</text>
+<text x="1552" y="762" font-size="10.5" fill="#565C64" font-weight="normal" font-family="DejaVu Sans Mono, ui-monospace, Menlo, monospace" text-anchor="end">foveawht-ui · v3</text>
 </svg>

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Render the 15 s split-screen clip: YOLO (left) vs FoveaWHT-UI v3 (right).
 
-Inference is NOT run here: detections + per-frame latencies come from
-`results/split_demo_infer.json` (written by `scripts/infer_split_frames.py` on
-the benchmark GPU). This script only composites the already-recorded frames,
-boxes and HUD numbers into a 1920x1080 30 fps H.264 clip.
+Minimal visual language: near-black canvas, hairlines, neutral left panel and
+one amber accent for FoveaWHT-UI v3. Inference is NOT run here: detections and
+per-frame latencies come from `results/split_demo_infer.json` (written by
+`scripts/infer_split_frames.py` on the benchmark GPU). This script composites
+the recorded frames, boxes, measured latencies and saved benchmark JSONs into
+a 1920x1080 30 fps H.264 clip.
 
   python scripts/make_split_demo.py \
       --infer-json results/split_demo_infer.json \
@@ -27,23 +29,33 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from foveawht_ui.scenes import make_live_frames  # noqa: E402
-from foveawht_ui.viz import CLASS_COLORS  # noqa: E402
 
 CW, CH = 1920, 1080
-BG = (6, 9, 15)
-CARD = (13, 18, 28)
-BORDER = (27, 36, 53)
-TEXT = (231, 238, 248)
-MUTED = (134, 148, 170)
-FAINT = (76, 90, 112)
-CYAN = (56, 189, 248)
-AMBER = (251, 191, 36)
-GREEN = (52, 211, 153)
 
-PW, PH = 912, 513
-LP = (36, 92)
-RP = (972, 92)
-CARD_Y, CARD_H = 620, 412
+# ---- palette: minimal monochrome + single amber accent ---------------------
+BG = (9, 10, 12)
+PANEL = (16, 17, 19)
+DARK = (9, 10, 12)
+BORDER = (36, 39, 45)
+GRID = (26, 28, 32)
+TEXT = (236, 236, 232)
+MUTED = (139, 144, 151)
+FAINT = (86, 92, 100)
+ACCENT = (217, 179, 108)
+YOLO_COL = (176, 181, 188)
+
+CLASS_COLORS = {
+    "button": (217, 162, 142),
+    "input": (157, 180, 192),
+    "icon": (217, 179, 108),
+    "text": (168, 185, 155),
+    "card": (179, 166, 201),
+}
+CLASSES = ["button", "input", "icon", "text", "card"]
+
+PW, PH = 896, 504
+LP = (56, 132)
+RP = (968, 132)
 FONT_DIRS = ["/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype"]
 
 
@@ -66,17 +78,27 @@ def tw(text, kind, size):
     return font(kind, size).getlength(text)
 
 
-def dtext(dr, x, y, s, kind="sans", size=14, fill=TEXT, anchor="la"):
-    dr.text((x, y), s, font=font(kind, size), fill=fill, anchor=anchor)
+def dtext(dr, x, y, s, kind="sans", size=14, fill=TEXT, anchor="la", spacing=0):
+    if not spacing:
+        dr.text((x, y), s, font=font(kind, size), fill=fill, anchor=anchor)
+        return
+    f = font(kind, size)
+    cx = x
+    if anchor == "ra":
+        cx -= sum(f.getlength(ch) + spacing for ch in s)
+    for ch in s:
+        dr.text((cx, y), ch, font=f, fill=fill)
+        cx += f.getlength(ch) + spacing
 
 
-def rrect(dr, box, r, fill=CARD, outline=BORDER, width=1):
+def rrect(dr, box, r, fill=PANEL, outline=BORDER, width=1):
     dr.rounded_rectangle(box, radius=r, fill=fill, outline=outline, width=width)
 
 
 def load_bench():
     """Collect measured benchmark numbers from saved JSON files if present."""
     out = {"yolo11n": {}, "yolov8n": {}, "fovea": {}, "device": ""}
+
     def rd(p):
         p = ROOT / p
         if p.exists():
@@ -121,22 +143,39 @@ def load_bench():
     return out
 
 
-def draw_frame_box(img, dets, ox, oy, pw, ph, src_w, src_h, numbered=False, max_labels=99):
+def draw_dets(img: Image.Image, dets, ox, oy, pw, ph, src_w, src_h, *, colored: bool, numbered: bool):
+    """Hairline boxes + compact tags; neutral for YOLO, class-tinted for FoveaWHT."""
     dr = ImageDraw.Draw(img)
     sx, sy = pw / src_w, ph / src_h
-    for i, d in enumerate(dets[:max_labels]):
-        col = CLASS_COLORS.get(d.get("type", ""), (255, 255, 255))
+    placed = []
+    order = sorted(dets, key=lambda z: (z.get("id", 1) if numbered else 0))
+    for i, d in enumerate(order):
+        col = CLASS_COLORS.get(d.get("type", ""), TEXT) if colored else YOLO_COL
         x1, y1, x2, y2 = d["box"]
         x1, y1, x2, y2 = ox + x1 * sx, oy + y1 * sy, ox + x2 * sx, oy + y2 * sy
-        dr.rectangle([x1, y1, x2, y2], outline=col, width=2)
+        dr.rectangle([x1, y1, x2, y2], outline=col, width=1)
+        if not numbered and (x2 - x1) < 16:
+            continue
         if numbered:
-            tag = f"{d.get('id', i + 1)} {d.get('type', '')}"
+            tag = f"{d.get('id', i + 1)}"
+            if (x2 - x1) > 46:
+                tag = f"{d.get('id', i + 1)} {d.get('type', '')}"
         else:
             tag = f"{d.get('type', '')} {d.get('score', 0):.2f}"
-        tw_ = tw(tag, "monob", 10) + 8
-        ty = max(oy, y1 - 13)
-        dr.rectangle([x1, ty, min(ox + pw, x1 + tw_), ty + 13], fill=(8, 12, 20))
-        dtext(dr, x1 + 4, ty + 1, tag, "monob", 10, col)
+        wt = tw(tag, "mono", 9) + 6
+        ty = y1 - 12
+        if ty < oy + 2:
+            ty = y2 + 2
+        if ty + 11 > oy + ph - 2:
+            continue
+        tx = min(max(ox + 2, x1), ox + pw - wt - 2)
+        rect = (tx, ty, tx + wt, ty + 11)
+        if any(not (rect[2] <= p[0] or rect[0] >= p[2] or rect[3] <= p[1] or rect[1] >= p[3])
+               for p in placed):
+            continue
+        placed.append(rect)
+        dr.rectangle(rect, fill=DARK)
+        dtext(dr, tx + 3, ty + 0, tag, "mono", 9, col)
 
 
 def main():
@@ -168,8 +207,7 @@ def main():
     f_ms = np.array([r["fovea_ms"] for r in rows])
     y_med, f_med = float(np.median(y_ms)), float(np.median(f_ms))
     ymean, fmean = float(np.mean(y_ms)), float(np.mean(f_ms))
-    ymax_scale = max(10.0, float(np.percentile(y_ms, 99)) * 1.1)
-    fmax_scale = max(6.0, float(np.percentile(f_ms, 99)) * 1.25)
+    speedup = y_med / f_med
 
     outc = Path(args.out) if Path(args.out).is_absolute() else ROOT / args.out
     outc.parent.mkdir(parents=True, exist_ok=True)
@@ -180,6 +218,153 @@ def main():
                "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                "-movflags", "+faststart", str(outc)]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+
+    # ------------------------------------------------------------------ static chrome
+    static = Image.new("RGB", (CW, CH), BG)
+    sd = ImageDraw.Draw(static)
+    # header
+    sd.rounded_rectangle([56, 30, 86, 60], radius=5, fill=(22, 23, 26), outline=ACCENT, width=2)
+    dtext(sd, 71, 36, "W", "monob", 17, ACCENT, anchor="ma")
+    dtext(sd, 100, 24, "FoveaWHT-UI v3", "sansb", 25, TEXT)
+    dtext(sd, 100 + tw("FoveaWHT-UI v3", "sansb", 25) + 14, 31, f"vs {yolo_name}", "sans", 17, MUTED)
+    dtext(sd, 100, 58, "live split-screen · same 1920×1080 frame stream · one GPU", "sans", 12, MUTED)
+    dtext(sd, 1864, 28, f"{device_short} · {cap}", "mono", 11, MUTED, anchor="ra")
+    dtext(sd, 1864, 50, f"30 fps · 15.0 s · {n_frames} frames", "mono", 11, MUTED, anchor="ra")
+    sd.line([56, 84, 1864, 84], fill=BORDER, width=1)
+
+    # panel captions
+    dtext(sd, LP[0], 96, yolo_name, "monob", 12, YOLO_COL)
+    dtext(sd, LP[0] + tw(yolo_name, "monob", 12) + 12, 96,
+          f"imgsz {meta['yolo_imgsz']} (requested 1080) · conf {meta['yolo_conf']:.2f} · IoU {meta['yolo_iou']:.2f}",
+          "sans", 11, FAINT)
+    dtext(sd, RP[0], 96, "FoveaWHT-UI v3", "monob", 12, ACCENT)
+    dtext(sd, RP[0] + tw("FoveaWHT-UI v3", "monob", 12) + 12, 96,
+          f"BF16 · CUDA Graph + in-graph Top-K (64 + 8) · score ≥ {meta['fovea_score_thr']:.2f}",
+          "sans", 11, FAINT)
+    for ox, oy in (LP, RP):
+        sd.rounded_rectangle([ox - 1, oy - 1, ox + PW + 1, oy + PH + 1], radius=7, fill=PANEL,
+                             outline=BORDER, width=1)
+
+    # ------------------------------------------------------------------ header of bottom band
+    sd.line([56, 662, 1864, 662], fill=BORDER, width=1)
+
+    # col A: latency numbers
+    dtext(sd, 56, 682, "FRAME LATENCY", "monob", 10, FAINT, spacing=1.4)
+    dtext(sd, 56, 712, f"{y_med:.2f}", "monob", 38, TEXT)
+    dtext(sd, 56 + tw(f"{y_med:.2f}", "monob", 38) + 10, 731, "ms", "mono", 16, MUTED)
+    dtext(sd, 56 + tw(f"{y_med:.2f}", "monob", 38) + 48, 731, yolo_name, "mono", 12, YOLO_COL)
+
+    dtext(sd, 56, 762, f"{f_med:.2f}", "monob", 38, ACCENT)
+    dtext(sd, 56 + tw(f"{f_med:.2f}", "monob", 38) + 10, 781, "ms", "mono", 16, MUTED)
+    dtext(sd, 56 + tw(f"{f_med:.2f}", "monob", 38) + 48, 781, "FoveaWHT-UI v3", "mono", 12, ACCENT)
+
+    dtext(sd, 664, 724, f"{speedup:.2f}×", "monob", 30, ACCENT, anchor="ra")
+    dtext(sd, 664, 760, "faster (median)", "sans", 11, MUTED, anchor="ra")
+    dtext(sd, 664, 788, f"mean {ymean:.2f} → {fmean:.2f} ms", "mono", 10, FAINT, anchor="ra")
+
+    # col B: benchmark table
+    tx0 = 724
+    dtext(sd, tx0, 682, "BENCHMARK · SAME SPLITS, SAME GPU", "monob", 10, FAINT, spacing=1.4)
+    cols = [("model", 0, "la"), ("params", 154, "ra"), ("synth", 228, "ra"),
+            ("real", 292, "ra"), ("e2e ms", 366, "ra"), ("VRAM", 446, "ra")]
+    for nm, off, anch in cols:
+        dtext(sd, tx0 + off, 716, nm, "mono", 10, FAINT, anchor=anch)
+    sd.line([tx0, 736, tx0 + 472, 736], fill=GRID, width=1)
+
+    trs = [
+        ("FoveaWHT v3", bench.get("fovea", {}), ACCENT),
+        (yolo_name, bench.get("yolo11n" if "11n" in yolo_name else "yolov8n", {}), TEXT),
+        ("YOLOv8n" if "11n" in yolo_name else "YOLO11n",
+         bench.get("yolov8n" if "11n" in yolo_name else "yolo11n", {}), TEXT),
+    ]
+
+    def fmt(b, k, pct=False):
+        v = b.get(k)
+        if v is None:
+            return "—"
+        if pct:
+            return f"{v:.3f}"
+        if k == "params":
+            return f"{v / 1e6:.2f}M"
+        if k == "e2e_ms":
+            return f"{v:.2f}"
+        if k == "vram_mb":
+            return f"{v:.0f}"
+        return str(v)
+
+    for ri, (nm, b, col) in enumerate(trs):
+        yy = 754 + ri * 42
+        if ri == 0:
+            sd.rounded_rectangle([tx0 - 12, yy - 7, tx0 + 484, yy + 25], radius=5, fill=(19, 18, 16),
+                                 outline=(54, 46, 30), width=1)
+        dtext(sd, tx0, yy, nm, "sansb", 12.5, col)
+        for (cn, off, anch), val in zip(cols[1:], [
+            fmt(b, "params"), fmt(b, "synth_map50", True), fmt(b, "real_map50", True),
+            fmt(b, "e2e_ms"), fmt(b, "vram_mb"),
+        ]):
+            dtext(sd, tx0 + off, yy, val, "mono", 12, TEXT if ri == 0 else MUTED, anchor=anch)
+    sd.line([tx0, 884, tx0 + 472, 884], fill=GRID, width=1)
+    notes = [
+        "Fovea e2e = CUDA Graph + in-graph Top-K + CPU dedup; YOLO = predict() (NMS inside).",
+        "synth = 200 held-out synthetic screens; real = 350 live pages, DOM-heuristic labels.",
+        "YOLO trained on the same synthetic split, imgsz 1088 (1080 requested; multiple of 32).",
+    ]
+    for i, ln in enumerate(notes):
+        dtext(sd, tx0, 898 + i * 20, ln, "sans", 10, FAINT)
+
+    # col C: detections this frame (static frame labels; counts overlay each frame)
+    cx0 = 1312
+    dtext(sd, cx0, 682, "DETECTIONS THIS FRAME", "monob", 10, FAINT, spacing=1.4)
+    dtext(sd, 1740, 714, yolo_name, "mono", 10, YOLO_COL, anchor="ra")
+    dtext(sd, 1864, 714, "v3", "mono", 10, ACCENT, anchor="ra")
+    sd.line([cx0, 734, 1864, 734], fill=GRID, width=1)
+    for k, c in enumerate(CLASSES):
+        yy = 750 + k * 38
+        dtext(sd, cx0, yy, c, "mono", 12, CLASS_COLORS[c])
+    sd.line([cx0, 948, 1864, 948], fill=GRID, width=1)
+    dtext(sd, cx0, 962, "live frame latency and box overlays are measured per frame", "sans", 10, FAINT)
+    dtext(sd, 1864, 1024, f"{n_frames} frames @ {fps} fps", "mono", 10, FAINT, anchor="ra")
+
+    # sparkline plot area backdrop
+    PX0, PY0, PX1, PY1 = 56, 830, 664, 1024
+    sd.line([PX0, PY1, PX1, PY1], fill=GRID, width=1)
+    sd.line([PX0, (PY0 + PY1) // 2, PX1, (PY0 + PY1) // 2], fill=GRID, width=1)
+    ymax = max(12.0, float(np.percentile(y_ms, 99)) * 1.12)
+
+    def map_y(v):
+        return PY1 - max(0.0, min(float(v), ymax)) / ymax * (PY1 - PY0)
+
+    # full traces for the sparkline (static, faint) plus progressive bright overlay
+    def pts(vals):
+        n = len(vals)
+        return [(PX0 + i * (PX1 - PX0) / (n - 1), map_y(v)) for i, v in enumerate(vals)]
+
+    def draw_trace(dr, vals, col, upto=None, width=1, fill_rgb=None):
+        v = vals if upto is None else vals[:upto + 1]
+        p = pts(vals)[:len(v)]
+        if len(p) < 2:
+            return
+        if fill_rgb is not None:
+            dr.polygon(p + [(p[-1][0], PY1), (p[0][0], PY1)], fill=fill_rgb)
+        dr.line(p, fill=col, width=width, joint="curve")
+
+    # static faint guide of full trace + labels
+    draw_trace(sd, y_ms, (44, 48, 55), width=1)
+    draw_trace(sd, f_ms, (66, 56, 36), width=1)
+    dtext(sd, PX0, PY0 - 18, f"raw wall clock · 0–{ymax:.0f} ms", "mono", 9.5, FAINT)
+    # legend (top-right of plot)
+    lx = PX1
+    for lab, col in ((f"FoveaWHT v3 median {f_med:.2f} ms", ACCENT), (f"{yolo_name} median {y_med:.2f} ms", YOLO_COL)):
+        lx -= tw(lab, "mono", 9.5)
+        dtext(sd, lx, PY0 - 18, lab, "mono", 9.5, col)
+        lx -= 20
+        sd.line([lx, PY0 - 12, lx + 14, PY0 - 12], fill=col, width=2)
+        lx -= 18
+    # median hairlines
+    sy = map_y(y_med)
+    sf = map_y(f_med)
+    sd.line([PX0, sy, PX1, sy], fill=(74, 78, 84), width=1)
+    sd.line([PX0, sf, PX1, sf], fill=(116, 96, 58), width=1)
 
     ema = {"y": None, "f": None}
     still_idx = {int(round(float(s) * fps)): float(s) for s in args.stills.split(",") if s.strip()}
@@ -192,168 +377,48 @@ def main():
         t = i / fps
         live = frames[i].resize((PW, PH), Image.BILINEAR)
 
-        img = Image.new("RGB", (CW, CH), BG)
+        img = static.copy()
         dr = ImageDraw.Draw(img)
-        # ---------------- header
-        dtext(dr, 36, 20, "FoveaWHT-UI v3", "sansb", 30, TEXT)
-        dtext(dr, 36 + tw("FoveaWHT-UI v3", "sansb", 30) + 14, 31,
-              f"vs {yolo_name}  ·  live split-screen on the same 1920×1080 frame stream", "sans", 16, MUTED)
-        px = CW - 36
-        tag = f"{device_short} · {cap} · 30 fps"
-        wtag = tw(tag, "mono", 13) + 24
-        rrect(dr, [px - wtag, 24, px, 52], 10, fill=(12, 18, 29), outline=BORDER)
-        dtext(dr, px - wtag / 2, 31, tag, "mono", 13, MUTED, "ma")
 
-        # ---------------- panels
-        for (origin, is_yolo) in ((LP, True), (RP, False)):
-            ox, oy = origin
+        # panels
+        for (ox, oy), is_yolo in ((LP, True), (RP, False)):
             img.paste(live, (ox, oy))
-            dr.rectangle([ox, oy, ox + PW - 1, oy + PH - 1], outline=(38, 50, 72), width=2)
             dets = row["yolo"] if is_yolo else row["fovea"]
-            draw_frame_box(img, dets, ox, oy, PW, PH, W, H, numbered=not is_yolo)
-
-            # label pill top-left
+            draw_dets(img, dets, ox, oy, PW, PH, W, H, colored=not is_yolo, numbered=not is_yolo)
             ms = row["yolo_ms"] if is_yolo else row["fovea_ms"]
             key = "y" if is_yolo else "f"
             ema[key] = ms if ema[key] is None else 0.82 * ema[key] + 0.18 * ms
-            col = AMBER if is_yolo else CYAN
-            title = (f"{yolo_name} · imgsz {meta['yolo_imgsz']} (req. 1080)" if is_yolo
-                     else f"FoveaWHT-UI v3 · 512 + 64 tokens · {str(meta.get('fovea_precision', '')).upper()}")
-            sub = (f"conf ≥ {meta['yolo_conf']:.2f} · IoU {meta['yolo_iou']:.2f} · {len(dets)} dets" if is_yolo
-                   else f"score ≥ {meta['fovea_score_thr']:.2f} · {len(dets)} dets · CUDA Graph + Top-K")
-            wtitle = tw(title, "sansb", 14) + 24
-            rrect(dr, [ox + 12, oy + 12, ox + 12 + wtitle, oy + 68], 9, fill=(8, 12, 20), outline=(40, 52, 74))
-            dr.rectangle([ox + 12, oy + 12, ox + 16, oy + 68], fill=col)
-            dtext(dr, ox + 24, oy + 19, title, "sansb", 14, TEXT)
-            dtext(dr, ox + 24, oy + 42, sub, "sans", 11.5, MUTED)
+            col = YOLO_COL if is_yolo else ACCENT
+            # top bar chips
+            label = f"{yolo_name if is_yolo else 'FoveaWHT-UI v3'} · {len(dets)} dets"
+            lw = tw(label, "mono", 10.5) + 16
+            rrect(dr, [ox + 10, oy + 10, ox + 10 + lw, oy + 32], 4, fill=DARK, outline=BORDER)
+            dtext(dr, ox + 18, oy + 14, label, "mono", 10.5, TEXT)
+            val = f"{ema[key]:.2f} ms"
+            vw = tw(val, "monob", 13) + 16
+            rrect(dr, [ox + PW - 10 - vw, oy + 10, ox + PW - 10, oy + 32], 4, fill=DARK,
+                  outline=(58, 48, 30) if not is_yolo else BORDER)
+            dtext(dr, ox + PW - 18, oy + 13, val, "monob", 13, col, anchor="ra")
+            dr.rectangle([ox, oy, ox + PW - 1, oy + PH - 1], outline=BORDER, width=1)
+            # left accent tick on the panel caption
+            dr.rectangle([ox, oy - 1, ox + 14, oy + 1], fill=col)
 
-            # latency pill top-right (EMA of measured wall-clock)
-            lt = f"{ema[key]:.2f} ms"
-            wl = tw(lt, "monob", 20) + 22
-            rrect(dr, [ox + PW - 12 - wl, oy + 12, ox + PW - 12, oy + 46], 9,
-                  fill=(8, 12, 20), outline=(40, 52, 74))
-            dtext(dr, ox + PW - 12 - wl / 2, oy + 18, lt, "monob", 20, col, "ma")
-
-        # ---------------- card 1: latency
-        c1 = (36, CARD_Y, 36 + 520, CARD_Y + CARD_H)
-        rrect(dr, c1, 12, fill=CARD, outline=BORDER)
-        dtext(dr, c1[0] + 20, c1[1] + 16, "LATENCY · PER-FRAME WALL CLOCK", "sansb", 13, MUTED)
-        dtext(dr, c1[0] + 20, c1[1] + 42, f"{ema['y']:.2f}", "monob", 36, AMBER)
-        dtext(dr, c1[0] + 38 + tw(f"{ema['y']:.2f}", "monob", 36), c1[1] + 60, "ms", "sans", 15, MUTED)
-        dtext(dr, c1[0] + 20, c1[1] + 86, f"{yolo_name} · median {y_med:.2f} ms", "sans", 11.5, AMBER)
-        dtext(dr, c1[0] + 20, c1[1] + 101, f"mean {ymean:.2f} ms", "sans", 11, MUTED)
-        x2 = c1[0] + 266
-        dtext(dr, x2, c1[1] + 42, f"{ema['f']:.2f}", "monob", 36, CYAN)
-        dtext(dr, x2 + 20 + tw(f"{ema['f']:.2f}", "monob", 36), c1[1] + 60, "ms", "sans", 15, MUTED)
-        dtext(dr, x2, c1[1] + 86, f"Fovea v3 · median {f_med:.2f} ms", "sans", 11.5, CYAN)
-        dtext(dr, x2, c1[1] + 101, f"mean {fmean:.2f} ms", "sans", 11, MUTED)
-        # sparklines
-        def spark(box, vals, upto, scale, col):
-            x0, y0, x1, y1 = box
-            rrect(dr, box, 8, fill=(9, 13, 21), outline=(24, 33, 49))
-            for gy in range(1, 3):
-                yy = y0 + (y1 - y0) * gy / 3
-                dr.line([x0 + 8, yy, x1 - 8, yy], fill=(20, 28, 42), width=1)
-            n = len(vals)
-            pts = []
-            for j in range(min(upto + 1, n)):
-                xx = x0 + 8 + (x1 - x0 - 16) * j / max(1, n - 1)
-                v = min(float(vals[j]), scale)
-                yy = y1 - 8 - (y1 - y0 - 16) * v / scale
-                pts.append((xx, yy))
-            if len(pts) >= 2:
-                dr.line(pts, fill=col, width=2)
-            dtext(dr, x0 + 10, y0 + 6, f"0-{scale:.0f} ms · raw samples", "mono", 10, FAINT)
-        spark((c1[0] + 18, c1[1] + 122, c1[2] - 18, c1[1] + 200), y_ms, i, ymax_scale, AMBER)
-        spark((c1[0] + 18, c1[1] + 208, c1[2] - 18, c1[1] + 286), f_ms, i, fmax_scale, CYAN)
-        dtext(dr, c1[0] + 20, c1[1] + 304,
-              "YOLO: predict() = letterbox+norm+H2D+forward+NMS+post", "sans", 10.5, MUTED)
-        dtext(dr, c1[0] + 20, c1[1] + 322,
-              "Fovea: copy+Graph(forward+maxpool+TopK)+D2H+CPU dedup+scale", "sans", 10.5, MUTED)
-        dtext(dr, c1[0] + 20, c1[1] + 346,
-              f"GPU: {meta.get('device')} ({cap}) · shared with a VLLM server", "sans", 10.5, MUTED)
-        dtext(dr, c1[0] + 20, c1[1] + 364,
-              f"medians over all {n_frames} frames · on-card = EMA · sparklines = raw", "sans", 10.5, MUTED)
-
-        # ---------------- card 2: benchmark table
-        c2 = (572, CARD_Y, 1212, CARD_Y + CARD_H)
-        rrect(dr, c2, 12, fill=CARD, outline=BORDER)
-        dtext(dr, c2[0] + 20, c2[1] + 16, "BENCHMARK · SAME SPLITS, SAME GPU (saved JSON)", "sansb", 13, MUTED)
-        cols = [("model", 0), ("params", 178), ("synth mAP50", 252), ("real mAP50", 368),
-                ("e2e ms", 478), ("VRAM MB", 562)]
-        for name, off in cols:
-            dtext(dr, c2[0] + 20 + off, c2[1] + 50, name, "mono", 11, FAINT)
-        trs = [
-            (yolo_name, bench.get("yolo11n" if "11n" in yolo_name else "yolov8n", {}), AMBER),
-            ("FoveaWHT-UI v3", bench.get("fovea", {}), CYAN),
-        ]
-        # also show the other YOLO row if its JSON is present
-        other_key = "yolov8n" if "11n" in yolo_name else "yolo11n"
-        if bench.get(other_key):
-            trs.insert(1, ("YOLOv8n" if other_key == "yolov8n" else "YOLO11n", bench[other_key], (251, 146, 60)))
-        for ri, (nm, b, col) in enumerate(trs):
-            yy = c2[1] + 78 + ri * 46
-            dr.rounded_rectangle([c2[0] + 14, yy, c2[2] - 14, yy + 38], radius=8, fill=(10, 15, 24))
-            dr.rectangle([c2[0] + 14, yy, c2[0] + 18, yy + 38], fill=col)
-            def fmt(k, pct=False):
-                v = b.get(k)
-                if v is None:
-                    return "—"
-                if pct:
-                    return f"{v:.3f}"
-                if k == "params":
-                    return f"{v / 1e6:.2f}M"
-                if k == "e2e_ms":
-                    return f"{v:.2f}"
-                if k == "vram_mb":
-                    return f"{v:.0f}"
-                return str(round(v, 1))
-            vals = [nm, fmt("params"), fmt("synth_map50", True), fmt("real_map50", True),
-                    fmt("e2e_ms"), fmt("vram_mb")]
-            for (cname, off), v in zip(cols, vals):
-                dtext(dr, c2[0] + 28 + off, yy + 11, v, "monob" if off else "sansb", 14,
-                      TEXT if off else col)
-        yy = c2[1] + 78 + len(trs) * 46 + 14
-        dtext(dr, c2[0] + 20, yy,
-              "Fovea e2e = CUDA Graph + Top-K + CPU dedup; YOLO e2e = model.predict (NMS inside).", "sans", 11, MUTED)
-        dtext(dr, c2[0] + 20, yy + 20,
-              "YOLO trained on the same synthetic train split at imgsz 1088 (nearest ≥1080 multiple of 32).", "sans", 11, MUTED)
-        dtext(dr, c2[0] + 20, yy + 40,
-              "Real test = 350 live web pages, DOM-heuristic labels, never used for training/selection.", "sans", 11, MUTED)
-        dtext(dr, c2[0] + 20, yy + 60,
-              "Fovea real mAP is near zero: large synthetic→real domain gap. See README Limitations.", "sans", 11,
-              (251, 146, 60))
-
-        # ---------------- card 3: detections this frame
-        c3 = (1228, CARD_Y, 1884, CARD_Y + CARD_H)
-        rrect(dr, c3, 12, fill=CARD, outline=BORDER)
-        dtext(dr, c3[0] + 20, c3[1] + 16, "DETECTIONS THIS FRAME", "sansb", 13, MUTED)
-        classes = ["button", "input", "icon", "text", "card"]
-        cy_counts = {c: 0 for c in classes}
-        cf_counts = {c: 0 for c in classes}
+        # per-frame counts (col C)
+        yc = {c: 0 for c in CLASSES}
+        fc = {c: 0 for c in CLASSES}
         for d in row["yolo"]:
-            cy_counts[d["type"]] = cy_counts.get(d["type"], 0) + 1
+            yc[d["type"]] = yc.get(d["type"], 0) + 1
         for d in row["fovea"]:
-            cf_counts[d["type"]] = cf_counts.get(d["type"], 0) + 1
-        dtext(dr, c3[0] + 22, c3[1] + 54, f"{yolo_name}: {len(row['yolo'])}  ·  FoveaWHT v3: {len(row['fovea'])}",
-              "sansb", 14, TEXT)
-        for k, c in enumerate(classes):
-            yy = c3[1] + 92 + k * 43
-            col = CLASS_COLORS[c]
-            dtext(dr, c3[0] + 22, yy, c, "sans", 13, col)
-            # two bars: YOLO (amber-ish track) and Fovea (cyan-ish track)
-            maxn = max(6, max(cy_counts[c], cf_counts[c], 1))
-            bx0, bx1 = c3[0] + 86, c3[0] + 390
-            dr.rounded_rectangle([bx0, yy + 1, bx0 + 250, yy + 12], radius=5, fill=(20, 28, 42))
-            wy = int(250 * min(1.0, cy_counts[c] / 10.0))
-            dr.rounded_rectangle([bx0, yy + 1, bx0 + max(2, wy), yy + 12], radius=5, fill=(251, 191, 36))
-            dr.rounded_rectangle([bx0, yy + 15, bx0 + 250, yy + 26], radius=5, fill=(20, 28, 42))
-            wf = int(250 * min(1.0, cf_counts[c] / 10.0))
-            dr.rounded_rectangle([bx0, yy + 15, bx0 + max(2, wf), yy + 26], radius=5, fill=(56, 189, 248))
-            dtext(dr, bx1 + 12, yy - 1, f"{cy_counts[c]} / {cf_counts[c]}", "mono", 12, MUTED)
-        dtext(dr, c3[0] + 22, c3[1] + 322, "bars: YOLO (top, amber) vs Fovea (bottom, cyan)", "sans", 10.5, MUTED)
-        dtext(dr, c3[0] + 22, c3[1] + 342,
-              f"frame {i:03d} · t = {t:5.2f} s · {meta['frames']} frames @ {fps} fps", "mono", 11, MUTED)
+            fc[d["type"]] = fc.get(d["type"], 0) + 1
+        for k, c in enumerate(CLASSES):
+            yy = 750 + k * 38
+            dtext(dr, 1740, yy, str(yc[c]), "mono", 12, MUTED, anchor="ra")
+            dtext(dr, 1864, yy, str(fc[c]), "mono", 12, TEXT, anchor="ra")
+        dtext(dr, cx0, 984, f"frame {i:03d} · t = {t:5.2f} s", "mono", 10, MUTED)
+
+        # progressive traces
+        draw_trace(dr, y_ms, (96, 100, 108), upto=i, width=2)
+        draw_trace(dr, f_ms, ACCENT, upto=i, width=2, fill_rgb=(31, 26, 17))
 
         # fade in/out
         fade = 1.0
@@ -371,7 +436,7 @@ def main():
             proc.stdin.write(img.tobytes())
         log.append({"frame": i, "t": round(t, 3), "yolo_ms": row["yolo_ms"], "fovea_ms": row["fovea_ms"],
                     "yolo_dets": len(row["yolo"]), "fovea_dets": len(row["fovea"])})
-        if i % 60 == 0:
+        if i % 90 == 0:
             print(f"  render frame {i:3d}/{n_frames}", flush=True)
 
     if proc is not None:
@@ -402,7 +467,8 @@ def main():
                     "foveawht_ui/scenes.py) on the benchmark GPU; wall-clock with "
                     "torch.cuda.synchronize() before and after. Renderer displays inference "
                     "measurements from split_demo_infer.json verbatim (on-card value = EMA 0.82; "
-                    "sparklines = raw per-frame samples). Benchmark table parsed from results/*.json.",
+                    "trace = raw per-frame samples; faint static trace = full 450 frames). "
+                    "Benchmark table parsed from results/*.json.",
         "log": log,
     }
     with open(outc.with_name(outc.stem + "_metrics.json"), "w") as f:
@@ -412,7 +478,7 @@ def main():
     if args.gif and not args.no_encode:
         gif = outc.with_suffix(".gif")
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(outc), "-vf",
-               "fps=12,scale=1000:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=160[p];"
+               "fps=12,scale=1000:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];"
                "[s1][p]paletteuse=dither=bayer", str(gif)]
         subprocess.run(cmd, check=True)
         print("gif ->", gif)

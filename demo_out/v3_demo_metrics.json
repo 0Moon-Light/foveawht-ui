@@ -3,7 +3,7 @@
   "out": "/home/moonlight/projects/foveawht-ui/demo_out/v3_demo.mp4",
   "device": "NVIDIA GeForce GTX 1650",
   "capability": "sm_75",
-  "kernel": "torch",
+  "kernel": "auto",
   "weights": "weights/ui_v3_best.pt",
   "checkpoint_epoch": 6,
   "fps": 30,
@@ -14,10 +14,10 @@
   "precision": "fp32",
   "delta_mode": "on",
   "latency_ms": {
-   "median": 14.12,
-   "p90": 15.92,
-   "min": 12.56,
-   "max": 86.54
+   "median": 14.27,
+   "p90": 15.74,
+   "min": 12.8,
+   "max": 88.21
   },
   "active_tiles_pct": {
    "median": 0.098,
@@ -27,8 +27,8 @@
   },
   "dets_per_frame": {
    "min": 21,
-   "median": 23,
-   "max": 25
+   "median": 24,
+   "max": 26
   },
   "frame0_cold": true,
   "protocol": "wall-clock per frame from GPU-resident float tensor through TemporalDeltaCache.step + fixed Top-K candidate pack + CPU class-aware dedup + scale_detections, GPU-synchronised before/after; EMA=0.82 over frames for the on-card number; sparkline = raw measurements. Frames = val screen + composited moving cursor, a slide-in/out toast and a click ripple."
@@ -37,8 +37,8 @@
   {
    "frame": 0,
    "t": 0.0,
-   "latency_ms": 15.83,
-   "ema_ms": 15.83,
+   "latency_ms": 16.31,
+   "ema_ms": 16.31,
    "active_tiles": 8160,
    "active_frac": 1.0,
    "active_pct": 100.0,
@@ -58,8 +58,8 @@
   {
    "frame": 1,
    "t": 0.033,
-   "latency_ms": 86.54,
-   "ema_ms": 28.55,
+   "latency_ms": 88.21,
+   "ema_ms": 29.25,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -79,8 +79,8 @@
   {
    "frame": 2,
    "t": 0.067,
-   "latency_ms": 12.7,
-   "ema_ms": 25.7,
+   "latency_ms": 14.38,
+   "ema_ms": 26.57,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -100,8 +100,8 @@
   {
    "frame": 3,
    "t": 0.1,
-   "latency_ms": 15.05,
-   "ema_ms": 23.78,
+   "latency_ms": 16.33,
+   "ema_ms": 24.73,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -121,8 +121,8 @@
   {
    "frame": 4,
    "t": 0.133,
-   "latency_ms": 13.04,
-   "ema_ms": 21.85,
+   "latency_ms": 12.99,
+   "ema_ms": 22.61,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -142,8 +142,8 @@
   {
    "frame": 5,
    "t": 0.167,
-   "latency_ms": 12.73,
-   "ema_ms": 20.21,
+   "latency_ms": 13.27,
+   "ema_ms": 20.93,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -163,8 +163,8 @@
   {
    "frame": 6,
    "t": 0.2,
-   "latency_ms": 15.18,
-   "ema_ms": 19.3,
+   "latency_ms": 13.03,
+   "ema_ms": 19.51,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -184,8 +184,8 @@
   {
    "frame": 7,
    "t": 0.233,
-   "latency_ms": 13.17,
-   "ema_ms": 18.2,
+   "latency_ms": 12.84,
+   "ema_ms": 18.31,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -205,8 +205,8 @@
   {
    "frame": 8,
    "t": 0.267,
-   "latency_ms": 13.92,
-   "ema_ms": 17.43,
+   "latency_ms": 13.73,
+   "ema_ms": 17.48,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -226,8 +226,8 @@
   {
    "frame": 9,
    "t": 0.3,
-   "latency_ms": 13.97,
-   "ema_ms": 16.81,
+   "latency_ms": 14.92,
+   "ema_ms": 17.02,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -247,8 +247,8 @@
   {
    "frame": 10,
    "t": 0.333,
-   "latency_ms": 16.61,
-   "ema_ms": 16.77,
+   "latency_ms": 13.61,
+   "ema_ms": 16.41,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -268,8 +268,8 @@
   {
    "frame": 11,
    "t": 0.367,
-   "latency_ms": 13.35,
-   "ema_ms": 16.15,
+   "latency_ms": 13.6,
+   "ema_ms": 15.9,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -289,8 +289,8 @@
   {
    "frame": 12,
    "t": 0.4,
-   "latency_ms": 13.78,
-   "ema_ms": 15.73,
+   "latency_ms": 14.34,
+   "ema_ms": 15.62,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -310,8 +310,8 @@
   {
    "frame": 13,
    "t": 0.433,
-   "latency_ms": 13.29,
-   "ema_ms": 15.29,
+   "latency_ms": 14.37,
+   "ema_ms": 15.4,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -331,8 +331,8 @@
   {
    "frame": 14,
    "t": 0.467,
-   "latency_ms": 13.13,
-   "ema_ms": 14.9,
+   "latency_ms": 12.95,
+   "ema_ms": 14.96,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -352,8 +352,8 @@
   {
    "frame": 15,
    "t": 0.5,
-   "latency_ms": 13.95,
-   "ema_ms": 14.73,
+   "latency_ms": 12.9,
+   "ema_ms": 14.59,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -373,8 +373,8 @@
   {
    "frame": 16,
    "t": 0.533,
-   "latency_ms": 13.3,
-   "ema_ms": 14.47,
+   "latency_ms": 13.12,
+   "ema_ms": 14.32,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -394,8 +394,8 @@
   {
    "frame": 17,
    "t": 0.567,
-   "latency_ms": 13.0,
-   "ema_ms": 14.21,
+   "latency_ms": 13.46,
+   "ema_ms": 14.17,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -415,8 +415,8 @@
   {
    "frame": 18,
    "t": 0.6,
-   "latency_ms": 13.68,
-   "ema_ms": 14.11,
+   "latency_ms": 13.3,
+   "ema_ms": 14.01,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -436,8 +436,8 @@
   {
    "frame": 19,
    "t": 0.633,
-   "latency_ms": 13.4,
-   "ema_ms": 13.98,
+   "latency_ms": 13.52,
+   "ema_ms": 13.92,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -457,8 +457,8 @@
   {
    "frame": 20,
    "t": 0.667,
-   "latency_ms": 12.87,
-   "ema_ms": 13.78,
+   "latency_ms": 13.53,
+   "ema_ms": 13.85,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -478,8 +478,8 @@
   {
    "frame": 21,
    "t": 0.7,
-   "latency_ms": 12.69,
-   "ema_ms": 13.59,
+   "latency_ms": 14.58,
+   "ema_ms": 13.98,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -499,8 +499,8 @@
   {
    "frame": 22,
    "t": 0.733,
-   "latency_ms": 13.37,
-   "ema_ms": 13.55,
+   "latency_ms": 13.08,
+   "ema_ms": 13.82,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -520,8 +520,8 @@
   {
    "frame": 23,
    "t": 0.767,
-   "latency_ms": 13.95,
-   "ema_ms": 13.62,
+   "latency_ms": 13.15,
+   "ema_ms": 13.7,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -541,8 +541,8 @@
   {
    "frame": 24,
    "t": 0.8,
-   "latency_ms": 12.86,
-   "ema_ms": 13.48,
+   "latency_ms": 12.88,
+   "ema_ms": 13.55,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -562,8 +562,8 @@
   {
    "frame": 25,
    "t": 0.833,
-   "latency_ms": 15.92,
-   "ema_ms": 13.92,
+   "latency_ms": 13.55,
+   "ema_ms": 13.55,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -583,8 +583,8 @@
   {
    "frame": 26,
    "t": 0.867,
-   "latency_ms": 13.62,
-   "ema_ms": 13.87,
+   "latency_ms": 13.04,
+   "ema_ms": 13.46,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -604,8 +604,8 @@
   {
    "frame": 27,
    "t": 0.9,
-   "latency_ms": 12.95,
-   "ema_ms": 13.7,
+   "latency_ms": 13.57,
+   "ema_ms": 13.48,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -625,8 +625,8 @@
   {
    "frame": 28,
    "t": 0.933,
-   "latency_ms": 13.46,
-   "ema_ms": 13.66,
+   "latency_ms": 13.74,
+   "ema_ms": 13.53,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -646,8 +646,8 @@
   {
    "frame": 29,
    "t": 0.967,
-   "latency_ms": 12.8,
-   "ema_ms": 13.5,
+   "latency_ms": 13.33,
+   "ema_ms": 13.49,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -667,8 +667,8 @@
   {
    "frame": 30,
    "t": 1.0,
-   "latency_ms": 13.56,
-   "ema_ms": 13.51,
+   "latency_ms": 12.98,
+   "ema_ms": 13.4,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -688,8 +688,8 @@
   {
    "frame": 31,
    "t": 1.033,
-   "latency_ms": 15.16,
-   "ema_ms": 13.81,
+   "latency_ms": 14.06,
+   "ema_ms": 13.52,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -709,8 +709,8 @@
   {
    "frame": 32,
    "t": 1.067,
-   "latency_ms": 12.66,
-   "ema_ms": 13.6,
+   "latency_ms": 13.35,
+   "ema_ms": 13.49,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -730,8 +730,8 @@
   {
    "frame": 33,
    "t": 1.1,
-   "latency_ms": 13.28,
-   "ema_ms": 13.55,
+   "latency_ms": 13.47,
+   "ema_ms": 13.49,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -751,8 +751,8 @@
   {
    "frame": 34,
    "t": 1.133,
-   "latency_ms": 14.92,
-   "ema_ms": 13.79,
+   "latency_ms": 13.2,
+   "ema_ms": 13.43,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -772,8 +772,8 @@
   {
    "frame": 35,
    "t": 1.167,
-   "latency_ms": 12.56,
-   "ema_ms": 13.57,
+   "latency_ms": 13.39,
+   "ema_ms": 13.43,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -793,8 +793,8 @@
   {
    "frame": 36,
    "t": 1.2,
-   "latency_ms": 13.62,
-   "ema_ms": 13.58,
+   "latency_ms": 13.22,
+   "ema_ms": 13.39,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -814,8 +814,8 @@
   {
    "frame": 37,
    "t": 1.233,
-   "latency_ms": 15.26,
-   "ema_ms": 13.88,
+   "latency_ms": 12.95,
+   "ema_ms": 13.31,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -835,8 +835,8 @@
   {
    "frame": 38,
    "t": 1.267,
-   "latency_ms": 12.99,
-   "ema_ms": 13.72,
+   "latency_ms": 13.33,
+   "ema_ms": 13.31,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -856,8 +856,8 @@
   {
    "frame": 39,
    "t": 1.3,
-   "latency_ms": 12.74,
-   "ema_ms": 13.54,
+   "latency_ms": 13.91,
+   "ema_ms": 13.42,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -877,8 +877,8 @@
   {
    "frame": 40,
    "t": 1.333,
-   "latency_ms": 15.95,
-   "ema_ms": 13.98,
+   "latency_ms": 13.53,
+   "ema_ms": 13.44,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -898,8 +898,8 @@
   {
    "frame": 41,
    "t": 1.367,
-   "latency_ms": 14.89,
-   "ema_ms": 14.14,
+   "latency_ms": 13.65,
+   "ema_ms": 13.48,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -919,8 +919,8 @@
   {
    "frame": 42,
    "t": 1.4,
-   "latency_ms": 14.55,
-   "ema_ms": 14.22,
+   "latency_ms": 14.52,
+   "ema_ms": 13.67,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -940,8 +940,8 @@
   {
    "frame": 43,
    "t": 1.433,
-   "latency_ms": 14.66,
-   "ema_ms": 14.3,
+   "latency_ms": 14.64,
+   "ema_ms": 13.84,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -961,8 +961,8 @@
   {
    "frame": 44,
    "t": 1.467,
-   "latency_ms": 13.74,
-   "ema_ms": 14.2,
+   "latency_ms": 14.21,
+   "ema_ms": 13.91,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -982,8 +982,8 @@
   {
    "frame": 45,
    "t": 1.5,
-   "latency_ms": 13.33,
-   "ema_ms": 14.04,
+   "latency_ms": 13.53,
+   "ema_ms": 13.84,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1003,8 +1003,8 @@
   {
    "frame": 46,
    "t": 1.533,
-   "latency_ms": 16.28,
-   "ema_ms": 14.44,
+   "latency_ms": 14.1,
+   "ema_ms": 13.89,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1024,8 +1024,8 @@
   {
    "frame": 47,
    "t": 1.567,
-   "latency_ms": 13.26,
-   "ema_ms": 14.23,
+   "latency_ms": 13.47,
+   "ema_ms": 13.81,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -1045,8 +1045,8 @@
   {
    "frame": 48,
    "t": 1.6,
-   "latency_ms": 13.77,
-   "ema_ms": 14.15,
+   "latency_ms": 14.5,
+   "ema_ms": 13.94,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -1066,8 +1066,8 @@
   {
    "frame": 49,
    "t": 1.633,
-   "latency_ms": 14.89,
-   "ema_ms": 14.28,
+   "latency_ms": 13.53,
+   "ema_ms": 13.86,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1087,8 +1087,8 @@
   {
    "frame": 50,
    "t": 1.667,
-   "latency_ms": 13.52,
-   "ema_ms": 14.14,
+   "latency_ms": 13.5,
+   "ema_ms": 13.8,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1108,8 +1108,8 @@
   {
    "frame": 51,
    "t": 1.7,
-   "latency_ms": 13.84,
-   "ema_ms": 14.09,
+   "latency_ms": 14.4,
+   "ema_ms": 13.91,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1129,8 +1129,8 @@
   {
    "frame": 52,
    "t": 1.733,
-   "latency_ms": 14.12,
-   "ema_ms": 14.1,
+   "latency_ms": 16.52,
+   "ema_ms": 14.38,
    "active_tiles": 11,
    "active_frac": 0.00135,
    "active_pct": 0.135,
@@ -1150,8 +1150,8 @@
   {
    "frame": 53,
    "t": 1.767,
-   "latency_ms": 14.31,
-   "ema_ms": 14.13,
+   "latency_ms": 14.28,
+   "ema_ms": 14.36,
    "active_tiles": 12,
    "active_frac": 0.00147,
    "active_pct": 0.147,
@@ -1171,8 +1171,8 @@
   {
    "frame": 54,
    "t": 1.8,
-   "latency_ms": 13.16,
-   "ema_ms": 13.96,
+   "latency_ms": 15.17,
+   "ema_ms": 14.5,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1192,8 +1192,8 @@
   {
    "frame": 55,
    "t": 1.833,
-   "latency_ms": 13.61,
-   "ema_ms": 13.9,
+   "latency_ms": 13.85,
+   "ema_ms": 14.39,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1213,8 +1213,8 @@
   {
    "frame": 56,
    "t": 1.867,
-   "latency_ms": 14.32,
-   "ema_ms": 13.97,
+   "latency_ms": 15.08,
+   "ema_ms": 14.51,
    "active_tiles": 12,
    "active_frac": 0.00147,
    "active_pct": 0.147,
@@ -1234,8 +1234,8 @@
   {
    "frame": 57,
    "t": 1.9,
-   "latency_ms": 13.93,
-   "ema_ms": 13.96,
+   "latency_ms": 14.5,
+   "ema_ms": 14.51,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1255,8 +1255,8 @@
   {
    "frame": 58,
    "t": 1.933,
-   "latency_ms": 13.93,
-   "ema_ms": 13.96,
+   "latency_ms": 14.84,
+   "ema_ms": 14.57,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1276,8 +1276,8 @@
   {
    "frame": 59,
    "t": 1.967,
-   "latency_ms": 15.71,
-   "ema_ms": 14.27,
+   "latency_ms": 14.38,
+   "ema_ms": 14.54,
    "active_tiles": 12,
    "active_frac": 0.00147,
    "active_pct": 0.147,
@@ -1297,8 +1297,8 @@
   {
    "frame": 60,
    "t": 2.0,
-   "latency_ms": 13.89,
-   "ema_ms": 14.2,
+   "latency_ms": 13.85,
+   "ema_ms": 14.41,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1318,8 +1318,8 @@
   {
    "frame": 61,
    "t": 2.033,
-   "latency_ms": 13.69,
-   "ema_ms": 14.11,
+   "latency_ms": 13.86,
+   "ema_ms": 14.31,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1339,8 +1339,8 @@
   {
    "frame": 62,
    "t": 2.067,
-   "latency_ms": 14.05,
-   "ema_ms": 14.1,
+   "latency_ms": 13.82,
+   "ema_ms": 14.22,
    "active_tiles": 11,
    "active_frac": 0.00135,
    "active_pct": 0.135,
@@ -1360,8 +1360,8 @@
   {
    "frame": 63,
    "t": 2.1,
-   "latency_ms": 13.92,
-   "ema_ms": 14.07,
+   "latency_ms": 14.26,
+   "ema_ms": 14.23,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1381,8 +1381,8 @@
   {
    "frame": 64,
    "t": 2.133,
-   "latency_ms": 14.87,
-   "ema_ms": 14.21,
+   "latency_ms": 14.29,
+   "ema_ms": 14.24,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1402,8 +1402,8 @@
   {
    "frame": 65,
    "t": 2.167,
-   "latency_ms": 13.53,
-   "ema_ms": 14.09,
+   "latency_ms": 14.36,
+   "ema_ms": 14.26,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1423,8 +1423,8 @@
   {
    "frame": 66,
    "t": 2.2,
-   "latency_ms": 15.62,
-   "ema_ms": 14.36,
+   "latency_ms": 13.72,
+   "ema_ms": 14.17,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1444,8 +1444,8 @@
   {
    "frame": 67,
    "t": 2.233,
-   "latency_ms": 15.46,
-   "ema_ms": 14.56,
+   "latency_ms": 13.93,
+   "ema_ms": 14.12,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -1465,8 +1465,8 @@
   {
    "frame": 68,
    "t": 2.267,
-   "latency_ms": 14.66,
-   "ema_ms": 14.58,
+   "latency_ms": 13.8,
+   "ema_ms": 14.06,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1486,8 +1486,8 @@
   {
    "frame": 69,
    "t": 2.3,
-   "latency_ms": 15.11,
-   "ema_ms": 14.68,
+   "latency_ms": 14.57,
+   "ema_ms": 14.16,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -1507,8 +1507,8 @@
   {
    "frame": 70,
    "t": 2.333,
-   "latency_ms": 13.5,
-   "ema_ms": 14.46,
+   "latency_ms": 13.79,
+   "ema_ms": 14.09,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1528,8 +1528,8 @@
   {
    "frame": 71,
    "t": 2.367,
-   "latency_ms": 14.45,
-   "ema_ms": 14.46,
+   "latency_ms": 13.66,
+   "ema_ms": 14.01,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1549,8 +1549,8 @@
   {
    "frame": 72,
    "t": 2.4,
-   "latency_ms": 13.83,
-   "ema_ms": 14.35,
+   "latency_ms": 13.93,
+   "ema_ms": 14.0,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1570,8 +1570,8 @@
   {
    "frame": 73,
    "t": 2.433,
-   "latency_ms": 16.48,
-   "ema_ms": 14.73,
+   "latency_ms": 13.75,
+   "ema_ms": 13.95,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1591,8 +1591,8 @@
   {
    "frame": 74,
    "t": 2.467,
-   "latency_ms": 14.06,
-   "ema_ms": 14.61,
+   "latency_ms": 13.28,
+   "ema_ms": 13.83,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1612,8 +1612,8 @@
   {
    "frame": 75,
    "t": 2.5,
-   "latency_ms": 13.54,
-   "ema_ms": 14.42,
+   "latency_ms": 16.02,
+   "ema_ms": 14.23,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -1633,8 +1633,8 @@
   {
    "frame": 76,
    "t": 2.533,
-   "latency_ms": 14.58,
-   "ema_ms": 14.45,
+   "latency_ms": 19.09,
+   "ema_ms": 15.1,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -1654,8 +1654,8 @@
   {
    "frame": 77,
    "t": 2.567,
-   "latency_ms": 13.47,
-   "ema_ms": 14.27,
+   "latency_ms": 14.71,
+   "ema_ms": 15.03,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1675,8 +1675,8 @@
   {
    "frame": 78,
    "t": 2.6,
-   "latency_ms": 13.69,
-   "ema_ms": 14.17,
+   "latency_ms": 13.81,
+   "ema_ms": 14.81,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -1696,8 +1696,8 @@
   {
    "frame": 79,
    "t": 2.633,
-   "latency_ms": 13.98,
-   "ema_ms": 14.13,
+   "latency_ms": 14.54,
+   "ema_ms": 14.76,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -1717,8 +1717,8 @@
   {
    "frame": 80,
    "t": 2.667,
-   "latency_ms": 16.88,
-   "ema_ms": 14.63,
+   "latency_ms": 14.24,
+   "ema_ms": 14.67,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1738,8 +1738,8 @@
   {
    "frame": 81,
    "t": 2.7,
-   "latency_ms": 13.85,
-   "ema_ms": 14.49,
+   "latency_ms": 13.65,
+   "ema_ms": 14.48,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1759,7 +1759,7 @@
   {
    "frame": 82,
    "t": 2.733,
-   "latency_ms": 14.51,
+   "latency_ms": 14.54,
    "ema_ms": 14.49,
    "active_tiles": 7,
    "active_frac": 0.00086,
@@ -1780,8 +1780,8 @@
   {
    "frame": 83,
    "t": 2.767,
-   "latency_ms": 14.4,
-   "ema_ms": 14.48,
+   "latency_ms": 14.76,
+   "ema_ms": 14.54,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -1801,8 +1801,8 @@
   {
    "frame": 84,
    "t": 2.8,
-   "latency_ms": 13.7,
-   "ema_ms": 14.34,
+   "latency_ms": 17.26,
+   "ema_ms": 15.03,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -1822,8 +1822,8 @@
   {
    "frame": 85,
    "t": 2.833,
-   "latency_ms": 17.17,
-   "ema_ms": 14.85,
+   "latency_ms": 14.93,
+   "ema_ms": 15.01,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -1843,8 +1843,8 @@
   {
    "frame": 86,
    "t": 2.867,
-   "latency_ms": 14.19,
-   "ema_ms": 14.73,
+   "latency_ms": 17.17,
+   "ema_ms": 15.4,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -1864,8 +1864,8 @@
   {
    "frame": 87,
    "t": 2.9,
-   "latency_ms": 17.06,
-   "ema_ms": 15.15,
+   "latency_ms": 14.44,
+   "ema_ms": 15.23,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1885,8 +1885,8 @@
   {
    "frame": 88,
    "t": 2.933,
-   "latency_ms": 15.84,
-   "ema_ms": 15.27,
+   "latency_ms": 14.87,
+   "ema_ms": 15.16,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -1906,8 +1906,8 @@
   {
    "frame": 89,
    "t": 2.967,
-   "latency_ms": 13.93,
-   "ema_ms": 15.03,
+   "latency_ms": 13.79,
+   "ema_ms": 14.92,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1927,8 +1927,8 @@
   {
    "frame": 90,
    "t": 3.0,
-   "latency_ms": 15.6,
-   "ema_ms": 15.13,
+   "latency_ms": 14.72,
+   "ema_ms": 14.88,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -1948,8 +1948,8 @@
   {
    "frame": 91,
    "t": 3.033,
-   "latency_ms": 13.73,
-   "ema_ms": 14.88,
+   "latency_ms": 13.35,
+   "ema_ms": 14.61,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -1969,8 +1969,8 @@
   {
    "frame": 92,
    "t": 3.067,
-   "latency_ms": 14.2,
-   "ema_ms": 14.76,
+   "latency_ms": 13.95,
+   "ema_ms": 14.49,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -1990,8 +1990,8 @@
   {
    "frame": 93,
    "t": 3.1,
-   "latency_ms": 13.78,
-   "ema_ms": 14.58,
+   "latency_ms": 15.07,
+   "ema_ms": 14.59,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2011,8 +2011,8 @@
   {
    "frame": 94,
    "t": 3.133,
-   "latency_ms": 14.82,
-   "ema_ms": 14.62,
+   "latency_ms": 13.66,
+   "ema_ms": 14.42,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -2032,8 +2032,8 @@
   {
    "frame": 95,
    "t": 3.167,
-   "latency_ms": 19.45,
-   "ema_ms": 15.49,
+   "latency_ms": 16.8,
+   "ema_ms": 14.85,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2053,8 +2053,8 @@
   {
    "frame": 96,
    "t": 3.2,
-   "latency_ms": 13.57,
-   "ema_ms": 15.15,
+   "latency_ms": 15.05,
+   "ema_ms": 14.89,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -2074,8 +2074,8 @@
   {
    "frame": 97,
    "t": 3.233,
-   "latency_ms": 13.54,
-   "ema_ms": 14.86,
+   "latency_ms": 13.72,
+   "ema_ms": 14.68,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2095,8 +2095,8 @@
   {
    "frame": 98,
    "t": 3.267,
-   "latency_ms": 14.95,
-   "ema_ms": 14.88,
+   "latency_ms": 15.16,
+   "ema_ms": 14.76,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -2116,7 +2116,7 @@
   {
    "frame": 99,
    "t": 3.3,
-   "latency_ms": 13.17,
+   "latency_ms": 13.67,
    "ema_ms": 14.57,
    "active_tiles": 9,
    "active_frac": 0.0011,
@@ -2137,8 +2137,8 @@
   {
    "frame": 100,
    "t": 3.333,
-   "latency_ms": 14.56,
-   "ema_ms": 14.57,
+   "latency_ms": 17.34,
+   "ema_ms": 15.07,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -2158,8 +2158,8 @@
   {
    "frame": 101,
    "t": 3.367,
-   "latency_ms": 13.29,
-   "ema_ms": 14.34,
+   "latency_ms": 14.72,
+   "ema_ms": 15.0,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -2179,8 +2179,8 @@
   {
    "frame": 102,
    "t": 3.4,
-   "latency_ms": 13.85,
-   "ema_ms": 14.25,
+   "latency_ms": 14.44,
+   "ema_ms": 14.9,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -2200,8 +2200,8 @@
   {
    "frame": 103,
    "t": 3.433,
-   "latency_ms": 14.3,
-   "ema_ms": 14.26,
+   "latency_ms": 15.34,
+   "ema_ms": 14.98,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -2221,8 +2221,8 @@
   {
    "frame": 104,
    "t": 3.467,
-   "latency_ms": 13.13,
-   "ema_ms": 14.06,
+   "latency_ms": 14.38,
+   "ema_ms": 14.87,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -2242,8 +2242,8 @@
   {
    "frame": 105,
    "t": 3.5,
-   "latency_ms": 15.13,
-   "ema_ms": 14.25,
+   "latency_ms": 14.23,
+   "ema_ms": 14.76,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -2263,8 +2263,8 @@
   {
    "frame": 106,
    "t": 3.533,
-   "latency_ms": 16.51,
-   "ema_ms": 14.66,
+   "latency_ms": 14.26,
+   "ema_ms": 14.67,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -2284,8 +2284,8 @@
   {
    "frame": 107,
    "t": 3.567,
-   "latency_ms": 15.39,
-   "ema_ms": 14.79,
+   "latency_ms": 15.29,
+   "ema_ms": 14.78,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -2305,8 +2305,8 @@
   {
    "frame": 108,
    "t": 3.6,
-   "latency_ms": 13.32,
-   "ema_ms": 14.52,
+   "latency_ms": 13.97,
+   "ema_ms": 14.63,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -2326,8 +2326,8 @@
   {
    "frame": 109,
    "t": 3.633,
-   "latency_ms": 14.19,
-   "ema_ms": 14.46,
+   "latency_ms": 13.83,
+   "ema_ms": 14.49,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2347,8 +2347,8 @@
   {
    "frame": 110,
    "t": 3.667,
-   "latency_ms": 13.95,
-   "ema_ms": 14.37,
+   "latency_ms": 14.16,
+   "ema_ms": 14.43,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -2368,8 +2368,8 @@
   {
    "frame": 111,
    "t": 3.7,
-   "latency_ms": 13.32,
-   "ema_ms": 14.18,
+   "latency_ms": 15.14,
+   "ema_ms": 14.56,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2389,8 +2389,8 @@
   {
    "frame": 112,
    "t": 3.733,
-   "latency_ms": 13.24,
-   "ema_ms": 14.01,
+   "latency_ms": 13.57,
+   "ema_ms": 14.38,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2410,8 +2410,8 @@
   {
    "frame": 113,
    "t": 3.767,
-   "latency_ms": 19.67,
-   "ema_ms": 15.03,
+   "latency_ms": 15.06,
+   "ema_ms": 14.5,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2431,8 +2431,8 @@
   {
    "frame": 114,
    "t": 3.8,
-   "latency_ms": 15.5,
-   "ema_ms": 15.12,
+   "latency_ms": 18.57,
+   "ema_ms": 15.24,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -2452,8 +2452,8 @@
   {
    "frame": 115,
    "t": 3.833,
-   "latency_ms": 13.65,
-   "ema_ms": 14.85,
+   "latency_ms": 14.37,
+   "ema_ms": 15.08,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -2473,8 +2473,8 @@
   {
    "frame": 116,
    "t": 3.867,
-   "latency_ms": 13.25,
-   "ema_ms": 14.57,
+   "latency_ms": 13.54,
+   "ema_ms": 14.8,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2494,8 +2494,8 @@
   {
    "frame": 117,
    "t": 3.9,
-   "latency_ms": 15.24,
-   "ema_ms": 14.69,
+   "latency_ms": 14.77,
+   "ema_ms": 14.8,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2515,8 +2515,8 @@
   {
    "frame": 118,
    "t": 3.933,
-   "latency_ms": 14.05,
-   "ema_ms": 14.57,
+   "latency_ms": 14.31,
+   "ema_ms": 14.71,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2536,8 +2536,8 @@
   {
    "frame": 119,
    "t": 3.967,
-   "latency_ms": 14.21,
-   "ema_ms": 14.51,
+   "latency_ms": 14.76,
+   "ema_ms": 14.72,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2557,8 +2557,8 @@
   {
    "frame": 120,
    "t": 4.0,
-   "latency_ms": 14.11,
-   "ema_ms": 14.43,
+   "latency_ms": 15.2,
+   "ema_ms": 14.81,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -2578,8 +2578,8 @@
   {
    "frame": 121,
    "t": 4.033,
-   "latency_ms": 14.26,
-   "ema_ms": 14.4,
+   "latency_ms": 15.37,
+   "ema_ms": 14.91,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -2599,8 +2599,8 @@
   {
    "frame": 122,
    "t": 4.067,
-   "latency_ms": 14.3,
-   "ema_ms": 14.38,
+   "latency_ms": 15.55,
+   "ema_ms": 15.02,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -2620,8 +2620,8 @@
   {
    "frame": 123,
    "t": 4.1,
-   "latency_ms": 14.17,
-   "ema_ms": 14.35,
+   "latency_ms": 14.41,
+   "ema_ms": 14.91,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2641,8 +2641,8 @@
   {
    "frame": 124,
    "t": 4.133,
-   "latency_ms": 13.76,
-   "ema_ms": 14.24,
+   "latency_ms": 13.59,
+   "ema_ms": 14.67,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2662,8 +2662,8 @@
   {
    "frame": 125,
    "t": 4.167,
-   "latency_ms": 14.82,
-   "ema_ms": 14.35,
+   "latency_ms": 14.23,
+   "ema_ms": 14.59,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -2683,8 +2683,8 @@
   {
    "frame": 126,
    "t": 4.2,
-   "latency_ms": 13.46,
-   "ema_ms": 14.19,
+   "latency_ms": 14.01,
+   "ema_ms": 14.49,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -2704,8 +2704,8 @@
   {
    "frame": 127,
    "t": 4.233,
-   "latency_ms": 14.03,
-   "ema_ms": 14.16,
+   "latency_ms": 13.77,
+   "ema_ms": 14.36,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -2725,8 +2725,8 @@
   {
    "frame": 128,
    "t": 4.267,
-   "latency_ms": 13.06,
-   "ema_ms": 13.96,
+   "latency_ms": 14.68,
+   "ema_ms": 14.42,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -2746,8 +2746,8 @@
   {
    "frame": 129,
    "t": 4.3,
-   "latency_ms": 13.17,
-   "ema_ms": 13.82,
+   "latency_ms": 14.26,
+   "ema_ms": 14.39,
    "active_tiles": 16,
    "active_frac": 0.00196,
    "active_pct": 0.196,
@@ -2767,11 +2767,11 @@
   {
    "frame": 130,
    "t": 4.333,
-   "latency_ms": 16.58,
-   "ema_ms": 14.32,
-   "active_tiles": 36,
-   "active_frac": 0.00441,
-   "active_pct": 0.441,
+   "latency_ms": 14.54,
+   "ema_ms": 14.42,
+   "active_tiles": 29,
+   "active_frac": 0.00355,
+   "active_pct": 0.355,
    "n_dets": 24,
    "counts": {
     "icon": 7,
@@ -2788,11 +2788,11 @@
   {
    "frame": 131,
    "t": 4.367,
-   "latency_ms": 14.2,
-   "ema_ms": 14.3,
-   "active_tiles": 54,
-   "active_frac": 0.00662,
-   "active_pct": 0.662,
+   "latency_ms": 14.83,
+   "ema_ms": 14.49,
+   "active_tiles": 46,
+   "active_frac": 0.00564,
+   "active_pct": 0.564,
    "n_dets": 23,
    "counts": {
     "icon": 7,
@@ -2809,11 +2809,11 @@
   {
    "frame": 132,
    "t": 4.4,
-   "latency_ms": 15.32,
-   "ema_ms": 14.48,
-   "active_tiles": 73,
-   "active_frac": 0.00895,
-   "active_pct": 0.895,
+   "latency_ms": 17.0,
+   "ema_ms": 14.94,
+   "active_tiles": 61,
+   "active_frac": 0.00748,
+   "active_pct": 0.748,
    "n_dets": 23,
    "counts": {
     "icon": 7,
@@ -2830,16 +2830,16 @@
   {
    "frame": 133,
    "t": 4.433,
-   "latency_ms": 19.42,
-   "ema_ms": 15.37,
-   "active_tiles": 93,
-   "active_frac": 0.0114,
-   "active_pct": 1.14,
-   "n_dets": 23,
+   "latency_ms": 14.02,
+   "ema_ms": 14.78,
+   "active_tiles": 73,
+   "active_frac": 0.00895,
+   "active_pct": 0.895,
+   "n_dets": 22,
    "counts": {
     "icon": 7,
     "input": 1,
-    "button": 8,
+    "button": 7,
     "text": 4,
     "card": 3
    },
@@ -2851,17 +2851,17 @@
   {
    "frame": 134,
    "t": 4.467,
-   "latency_ms": 13.38,
-   "ema_ms": 15.01,
-   "active_tiles": 106,
-   "active_frac": 0.01299,
-   "active_pct": 1.299,
-   "n_dets": 22,
+   "latency_ms": 16.18,
+   "ema_ms": 15.03,
+   "active_tiles": 83,
+   "active_frac": 0.01017,
+   "active_pct": 1.017,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "text": 4,
+    "text": 5,
     "card": 3
    },
    "click": [
@@ -2872,17 +2872,17 @@
   {
    "frame": 135,
    "t": 4.5,
-   "latency_ms": 14.96,
-   "ema_ms": 15.0,
-   "active_tiles": 112,
-   "active_frac": 0.01373,
-   "active_pct": 1.373,
+   "latency_ms": 13.69,
+   "ema_ms": 14.79,
+   "active_tiles": 79,
+   "active_frac": 0.00968,
+   "active_pct": 0.968,
    "n_dets": 23,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
-    "text": 5,
+    "text": 4,
     "card": 3
    },
    "click": [
@@ -2893,18 +2893,18 @@
   {
    "frame": 136,
    "t": 4.533,
-   "latency_ms": 13.46,
-   "ema_ms": 14.72,
-   "active_tiles": 113,
-   "active_frac": 0.01385,
-   "active_pct": 1.385,
-   "n_dets": 25,
+   "latency_ms": 16.47,
+   "ema_ms": 15.09,
+   "active_tiles": 75,
+   "active_frac": 0.00919,
+   "active_pct": 0.919,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "text": 5,
     "input": 1,
-    "card": 4,
-    "text": 5
+    "button": 8,
+    "card": 2
    },
    "click": [
     1170.5,
@@ -2914,18 +2914,18 @@
   {
    "frame": 137,
    "t": 4.567,
-   "latency_ms": 16.18,
-   "ema_ms": 14.99,
-   "active_tiles": 130,
-   "active_frac": 0.01593,
-   "active_pct": 1.593,
-   "n_dets": 23,
+   "latency_ms": 14.57,
+   "ema_ms": 15.0,
+   "active_tiles": 91,
+   "active_frac": 0.01115,
+   "active_pct": 1.115,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 9,
     "input": 1,
-    "text": 5,
-    "card": 3
+    "card": 3,
+    "text": 4
    },
    "click": [
     1173.2,
@@ -2935,17 +2935,17 @@
   {
    "frame": 138,
    "t": 4.6,
-   "latency_ms": 13.99,
-   "ema_ms": 14.81,
-   "active_tiles": 116,
-   "active_frac": 0.01422,
-   "active_pct": 1.422,
-   "n_dets": 24,
+   "latency_ms": 13.57,
+   "ema_ms": 14.74,
+   "active_tiles": 80,
+   "active_frac": 0.0098,
+   "active_pct": 0.98,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
-    "button": 9,
+    "button": 7,
     "input": 1,
-    "text": 4,
+    "text": 5,
     "card": 3
    },
    "click": [
@@ -2956,17 +2956,17 @@
   {
    "frame": 139,
    "t": 4.633,
-   "latency_ms": 13.33,
-   "ema_ms": 14.54,
-   "active_tiles": 98,
-   "active_frac": 0.01201,
-   "active_pct": 1.201,
-   "n_dets": 23,
+   "latency_ms": 14.09,
+   "ema_ms": 14.62,
+   "active_tiles": 61,
+   "active_frac": 0.00748,
+   "active_pct": 0.748,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "text": 6,
+    "button": 8,
     "input": 1,
-    "text": 5,
     "card": 3
    },
    "click": [
@@ -2977,18 +2977,18 @@
   {
    "frame": 140,
    "t": 4.667,
-   "latency_ms": 16.11,
-   "ema_ms": 14.82,
+   "latency_ms": 14.25,
+   "ema_ms": 14.56,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 22,
+   "n_dets": 26,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "text": 5,
+    "button": 9,
     "input": 1,
-    "text": 4,
-    "card": 2
+    "card": 4
    },
    "click": [
     1180.3,
@@ -2998,15 +2998,15 @@
   {
    "frame": 141,
    "t": 4.7,
-   "latency_ms": 14.93,
-   "ema_ms": 14.84,
+   "latency_ms": 15.73,
+   "ema_ms": 14.77,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -3019,17 +3019,17 @@
   {
    "frame": 142,
    "t": 4.733,
-   "latency_ms": 14.78,
-   "ema_ms": 14.83,
+   "latency_ms": 13.88,
+   "ema_ms": 14.61,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "text": 5,
+    "button": 9,
     "input": 1,
-    "text": 4,
     "card": 3
    },
    "click": [
@@ -3040,17 +3040,17 @@
   {
    "frame": 143,
    "t": 4.767,
-   "latency_ms": 14.42,
-   "ema_ms": 14.76,
+   "latency_ms": 13.84,
+   "ema_ms": 14.47,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "text": 6,
+    "button": 8,
     "input": 1,
-    "text": 5,
     "card": 3
    },
    "click": [
@@ -3061,17 +3061,17 @@
   {
    "frame": 144,
    "t": 4.8,
-   "latency_ms": 13.17,
-   "ema_ms": 14.47,
+   "latency_ms": 17.26,
+   "ema_ms": 14.97,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "text": 6,
+    "button": 8,
     "input": 1,
-    "text": 5,
     "card": 3
    },
    "click": [
@@ -3082,15 +3082,15 @@
   {
    "frame": 145,
    "t": 4.833,
-   "latency_ms": 14.69,
-   "ema_ms": 14.51,
+   "latency_ms": 13.48,
+   "ema_ms": 14.7,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -3103,17 +3103,17 @@
   {
    "frame": 146,
    "t": 4.867,
-   "latency_ms": 14.21,
-   "ema_ms": 14.46,
+   "latency_ms": 14.62,
+   "ema_ms": 14.69,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "text": 5,
+    "button": 9,
     "input": 1,
-    "text": 4,
     "card": 3
    },
    "click": [
@@ -3124,15 +3124,15 @@
   {
    "frame": 147,
    "t": 4.9,
-   "latency_ms": 15.97,
-   "ema_ms": 14.73,
+   "latency_ms": 14.2,
+   "ema_ms": 14.6,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -3145,17 +3145,17 @@
   {
    "frame": 148,
    "t": 4.933,
-   "latency_ms": 14.33,
-   "ema_ms": 14.66,
+   "latency_ms": 13.95,
+   "ema_ms": 14.48,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 8,
     "input": 1,
-    "text": 4,
+    "text": 5,
     "card": 3
    },
    "click": [
@@ -3166,15 +3166,15 @@
   {
    "frame": 149,
    "t": 4.967,
-   "latency_ms": 13.55,
-   "ema_ms": 14.46,
+   "latency_ms": 14.8,
+   "ema_ms": 14.54,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -3187,15 +3187,15 @@
   {
    "frame": 150,
    "t": 5.0,
-   "latency_ms": 14.69,
-   "ema_ms": 14.5,
+   "latency_ms": 14.08,
+   "ema_ms": 14.46,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -3208,15 +3208,15 @@
   {
    "frame": 151,
    "t": 5.033,
-   "latency_ms": 13.62,
-   "ema_ms": 14.34,
+   "latency_ms": 14.75,
+   "ema_ms": 14.51,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -3229,15 +3229,15 @@
   {
    "frame": 152,
    "t": 5.067,
-   "latency_ms": 13.21,
-   "ema_ms": 14.14,
+   "latency_ms": 14.06,
+   "ema_ms": 14.43,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -3250,7 +3250,385 @@
   {
    "frame": 153,
    "t": 5.1,
-   "latency_ms": 14.9,
+   "latency_ms": 13.57,
+   "ema_ms": 14.27,
+   "active_tiles": 7,
+   "active_frac": 0.00086,
+   "active_pct": 0.086,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1190.4,
+    594.0
+   ]
+  },
+  {
+   "frame": 154,
+   "t": 5.133,
+   "latency_ms": 12.91,
+   "ema_ms": 14.03,
+   "active_tiles": 6,
+   "active_frac": 0.00074,
+   "active_pct": 0.074,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1189.0,
+    595.7
+   ]
+  },
+  {
+   "frame": 155,
+   "t": 5.167,
+   "latency_ms": 14.64,
+   "ema_ms": 14.14,
+   "active_tiles": 6,
+   "active_frac": 0.00074,
+   "active_pct": 0.074,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1187.0,
+    597.8
+   ]
+  },
+  {
+   "frame": 156,
+   "t": 5.2,
+   "latency_ms": 13.58,
+   "ema_ms": 14.04,
+   "active_tiles": 7,
+   "active_frac": 0.00086,
+   "active_pct": 0.086,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1184.4,
+    600.2
+   ]
+  },
+  {
+   "frame": 157,
+   "t": 5.233,
+   "latency_ms": 14.24,
+   "ema_ms": 14.07,
+   "active_tiles": 9,
+   "active_frac": 0.0011,
+   "active_pct": 0.11,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1181.1,
+    603.0
+   ]
+  },
+  {
+   "frame": 158,
+   "t": 5.267,
+   "latency_ms": 13.64,
+   "ema_ms": 14.0,
+   "active_tiles": 9,
+   "active_frac": 0.0011,
+   "active_pct": 0.11,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1177.2,
+    606.0
+   ]
+  },
+  {
+   "frame": 159,
+   "t": 5.3,
+   "latency_ms": 13.85,
+   "ema_ms": 13.97,
+   "active_tiles": 8,
+   "active_frac": 0.00098,
+   "active_pct": 0.098,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1172.9,
+    609.3
+   ]
+  },
+  {
+   "frame": 160,
+   "t": 5.333,
+   "latency_ms": 13.7,
+   "ema_ms": 13.92,
+   "active_tiles": 9,
+   "active_frac": 0.0011,
+   "active_pct": 0.11,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1168.0,
+    612.8
+   ]
+  },
+  {
+   "frame": 161,
+   "t": 5.367,
+   "latency_ms": 14.76,
+   "ema_ms": 14.07,
+   "active_tiles": 8,
+   "active_frac": 0.00098,
+   "active_pct": 0.098,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1162.6,
+    616.6
+   ]
+  },
+  {
+   "frame": 162,
+   "t": 5.4,
+   "latency_ms": 14.44,
+   "ema_ms": 14.14,
+   "active_tiles": 8,
+   "active_frac": 0.00098,
+   "active_pct": 0.098,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1156.9,
+    620.5
+   ]
+  },
+  {
+   "frame": 163,
+   "t": 5.433,
+   "latency_ms": 13.89,
+   "ema_ms": 14.09,
+   "active_tiles": 10,
+   "active_frac": 0.00123,
+   "active_pct": 0.123,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1150.7,
+    624.7
+   ]
+  },
+  {
+   "frame": 164,
+   "t": 5.467,
+   "latency_ms": 14.03,
+   "ema_ms": 14.08,
+   "active_tiles": 10,
+   "active_frac": 0.00123,
+   "active_pct": 0.123,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 8,
+    "input": 1,
+    "text": 5,
+    "card": 3
+   },
+   "click": [
+    1144.2,
+    629.0
+   ]
+  },
+  {
+   "frame": 165,
+   "t": 5.5,
+   "latency_ms": 14.63,
+   "ema_ms": 14.18,
+   "active_tiles": 6,
+   "active_frac": 0.00074,
+   "active_pct": 0.074,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 8,
+    "input": 1,
+    "text": 5,
+    "card": 3
+   },
+   "click": [
+    1137.4,
+    633.5
+   ]
+  },
+  {
+   "frame": 166,
+   "t": 5.533,
+   "latency_ms": 13.74,
+   "ema_ms": 14.1,
+   "active_tiles": 9,
+   "active_frac": 0.0011,
+   "active_pct": 0.11,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1130.2,
+    638.0
+   ]
+  },
+  {
+   "frame": 167,
+   "t": 5.567,
+   "latency_ms": 13.2,
+   "ema_ms": 13.94,
+   "active_tiles": 8,
+   "active_frac": 0.00098,
+   "active_pct": 0.098,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1122.9,
+    642.7
+   ]
+  },
+  {
+   "frame": 168,
+   "t": 5.6,
+   "latency_ms": 14.11,
+   "ema_ms": 13.97,
+   "active_tiles": 9,
+   "active_frac": 0.0011,
+   "active_pct": 0.11,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1115.3,
+    647.5
+   ]
+  },
+  {
+   "frame": 169,
+   "t": 5.633,
+   "latency_ms": 13.19,
+   "ema_ms": 13.83,
+   "active_tiles": 8,
+   "active_frac": 0.00098,
+   "active_pct": 0.098,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1107.5,
+    652.4
+   ]
+  },
+  {
+   "frame": 170,
+   "t": 5.667,
+   "latency_ms": 14.56,
+   "ema_ms": 13.96,
+   "active_tiles": 10,
+   "active_frac": 0.00123,
+   "active_pct": 0.123,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 9,
+    "input": 1,
+    "text": 4,
+    "card": 3
+   },
+   "click": [
+    1099.6,
+    657.3
+   ]
+  },
+  {
+   "frame": 171,
+   "t": 5.7,
+   "latency_ms": 15.7,
    "ema_ms": 14.27,
    "active_tiles": 7,
    "active_frac": 0.00086,
@@ -3264,384 +3642,6 @@
     "card": 3
    },
    "click": [
-    1190.4,
-    594.0
-   ]
-  },
-  {
-   "frame": 154,
-   "t": 5.133,
-   "latency_ms": 21.81,
-   "ema_ms": 15.63,
-   "active_tiles": 6,
-   "active_frac": 0.00074,
-   "active_pct": 0.074,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1189.0,
-    595.7
-   ]
-  },
-  {
-   "frame": 155,
-   "t": 5.167,
-   "latency_ms": 14.17,
-   "ema_ms": 15.37,
-   "active_tiles": 6,
-   "active_frac": 0.00074,
-   "active_pct": 0.074,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1187.0,
-    597.8
-   ]
-  },
-  {
-   "frame": 156,
-   "t": 5.2,
-   "latency_ms": 14.11,
-   "ema_ms": 15.14,
-   "active_tiles": 7,
-   "active_frac": 0.00086,
-   "active_pct": 0.086,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1184.4,
-    600.2
-   ]
-  },
-  {
-   "frame": 157,
-   "t": 5.233,
-   "latency_ms": 13.43,
-   "ema_ms": 14.83,
-   "active_tiles": 9,
-   "active_frac": 0.0011,
-   "active_pct": 0.11,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1181.1,
-    603.0
-   ]
-  },
-  {
-   "frame": 158,
-   "t": 5.267,
-   "latency_ms": 15.97,
-   "ema_ms": 15.04,
-   "active_tiles": 9,
-   "active_frac": 0.0011,
-   "active_pct": 0.11,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1177.2,
-    606.0
-   ]
-  },
-  {
-   "frame": 159,
-   "t": 5.3,
-   "latency_ms": 13.12,
-   "ema_ms": 14.69,
-   "active_tiles": 8,
-   "active_frac": 0.00098,
-   "active_pct": 0.098,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1172.9,
-    609.3
-   ]
-  },
-  {
-   "frame": 160,
-   "t": 5.333,
-   "latency_ms": 15.06,
-   "ema_ms": 14.76,
-   "active_tiles": 9,
-   "active_frac": 0.0011,
-   "active_pct": 0.11,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1168.0,
-    612.8
-   ]
-  },
-  {
-   "frame": 161,
-   "t": 5.367,
-   "latency_ms": 13.25,
-   "ema_ms": 14.49,
-   "active_tiles": 8,
-   "active_frac": 0.00098,
-   "active_pct": 0.098,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1162.6,
-    616.6
-   ]
-  },
-  {
-   "frame": 162,
-   "t": 5.4,
-   "latency_ms": 13.03,
-   "ema_ms": 14.23,
-   "active_tiles": 8,
-   "active_frac": 0.00098,
-   "active_pct": 0.098,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1156.9,
-    620.5
-   ]
-  },
-  {
-   "frame": 163,
-   "t": 5.433,
-   "latency_ms": 14.39,
-   "ema_ms": 14.26,
-   "active_tiles": 10,
-   "active_frac": 0.00123,
-   "active_pct": 0.123,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1150.7,
-    624.7
-   ]
-  },
-  {
-   "frame": 164,
-   "t": 5.467,
-   "latency_ms": 14.24,
-   "ema_ms": 14.25,
-   "active_tiles": 10,
-   "active_frac": 0.00123,
-   "active_pct": 0.123,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 7,
-    "input": 1,
-    "text": 5,
-    "card": 3
-   },
-   "click": [
-    1144.2,
-    629.0
-   ]
-  },
-  {
-   "frame": 165,
-   "t": 5.5,
-   "latency_ms": 14.53,
-   "ema_ms": 14.3,
-   "active_tiles": 6,
-   "active_frac": 0.00074,
-   "active_pct": 0.074,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 7,
-    "input": 1,
-    "text": 5,
-    "card": 3
-   },
-   "click": [
-    1137.4,
-    633.5
-   ]
-  },
-  {
-   "frame": 166,
-   "t": 5.533,
-   "latency_ms": 13.16,
-   "ema_ms": 14.1,
-   "active_tiles": 9,
-   "active_frac": 0.0011,
-   "active_pct": 0.11,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1130.2,
-    638.0
-   ]
-  },
-  {
-   "frame": 167,
-   "t": 5.567,
-   "latency_ms": 13.9,
-   "ema_ms": 14.06,
-   "active_tiles": 8,
-   "active_frac": 0.00098,
-   "active_pct": 0.098,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1122.9,
-    642.7
-   ]
-  },
-  {
-   "frame": 168,
-   "t": 5.6,
-   "latency_ms": 14.95,
-   "ema_ms": 14.22,
-   "active_tiles": 9,
-   "active_frac": 0.0011,
-   "active_pct": 0.11,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1115.3,
-    647.5
-   ]
-  },
-  {
-   "frame": 169,
-   "t": 5.633,
-   "latency_ms": 14.06,
-   "ema_ms": 14.19,
-   "active_tiles": 8,
-   "active_frac": 0.00098,
-   "active_pct": 0.098,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1107.5,
-    652.4
-   ]
-  },
-  {
-   "frame": 170,
-   "t": 5.667,
-   "latency_ms": 12.72,
-   "ema_ms": 13.93,
-   "active_tiles": 10,
-   "active_frac": 0.00123,
-   "active_pct": 0.123,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 8,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
-    1099.6,
-    657.3
-   ]
-  },
-  {
-   "frame": 171,
-   "t": 5.7,
-   "latency_ms": 13.92,
-   "ema_ms": 13.93,
-   "active_tiles": 7,
-   "active_frac": 0.00086,
-   "active_pct": 0.086,
-   "n_dets": 24,
-   "counts": {
-    "icon": 7,
-    "button": 9,
-    "input": 1,
-    "text": 4,
-    "card": 3
-   },
-   "click": [
     1091.6,
     662.2
    ]
@@ -3649,8 +3649,8 @@
   {
    "frame": 172,
    "t": 5.733,
-   "latency_ms": 13.81,
-   "ema_ms": 13.91,
+   "latency_ms": 14.32,
+   "ema_ms": 14.28,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -3670,8 +3670,8 @@
   {
    "frame": 173,
    "t": 5.767,
-   "latency_ms": 15.73,
-   "ema_ms": 14.23,
+   "latency_ms": 13.69,
+   "ema_ms": 14.18,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -3691,8 +3691,8 @@
   {
    "frame": 174,
    "t": 5.8,
-   "latency_ms": 13.59,
-   "ema_ms": 14.12,
+   "latency_ms": 14.38,
+   "ema_ms": 14.21,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -3712,8 +3712,8 @@
   {
    "frame": 175,
    "t": 5.833,
-   "latency_ms": 13.14,
-   "ema_ms": 13.94,
+   "latency_ms": 13.39,
+   "ema_ms": 14.06,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -3733,8 +3733,8 @@
   {
    "frame": 176,
    "t": 5.867,
-   "latency_ms": 16.51,
-   "ema_ms": 14.4,
+   "latency_ms": 14.49,
+   "ema_ms": 14.14,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -3754,8 +3754,8 @@
   {
    "frame": 177,
    "t": 5.9,
-   "latency_ms": 13.68,
-   "ema_ms": 14.27,
+   "latency_ms": 16.37,
+   "ema_ms": 14.54,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -3775,8 +3775,8 @@
   {
    "frame": 178,
    "t": 5.933,
-   "latency_ms": 13.45,
-   "ema_ms": 14.13,
+   "latency_ms": 13.16,
+   "ema_ms": 14.29,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -3796,8 +3796,8 @@
   {
    "frame": 179,
    "t": 5.967,
-   "latency_ms": 13.58,
-   "ema_ms": 14.03,
+   "latency_ms": 14.73,
+   "ema_ms": 14.37,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -3817,8 +3817,8 @@
   {
    "frame": 180,
    "t": 6.0,
-   "latency_ms": 14.32,
-   "ema_ms": 14.08,
+   "latency_ms": 13.83,
+   "ema_ms": 14.27,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -3838,8 +3838,8 @@
   {
    "frame": 181,
    "t": 6.033,
-   "latency_ms": 15.34,
-   "ema_ms": 14.31,
+   "latency_ms": 13.72,
+   "ema_ms": 14.18,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -3859,18 +3859,18 @@
   {
    "frame": 182,
    "t": 6.067,
-   "latency_ms": 13.71,
-   "ema_ms": 14.2,
+   "latency_ms": 13.86,
+   "ema_ms": 14.12,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 21,
+   "n_dets": 22,
    "counts": {
     "icon": 7,
     "button": 6,
     "input": 1,
     "text": 5,
-    "card": 2
+    "card": 3
    },
    "click": [
     1006.1,
@@ -3880,18 +3880,18 @@
   {
    "frame": 183,
    "t": 6.1,
-   "latency_ms": 15.11,
-   "ema_ms": 14.36,
+   "latency_ms": 13.66,
+   "ema_ms": 14.04,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 21,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
     "button": 6,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 4,
+    "text": 5
    },
    "click": [
     999.5,
@@ -3901,17 +3901,17 @@
   {
    "frame": 184,
    "t": 6.133,
-   "latency_ms": 16.13,
-   "ema_ms": 14.68,
+   "latency_ms": 13.78,
+   "ema_ms": 13.99,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 22,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
     "button": 6,
     "input": 1,
-    "card": 3,
+    "card": 4,
     "text": 5
    },
    "click": [
@@ -3922,8 +3922,8 @@
   {
    "frame": 185,
    "t": 6.167,
-   "latency_ms": 14.56,
-   "ema_ms": 14.66,
+   "latency_ms": 14.52,
+   "ema_ms": 14.09,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -3943,8 +3943,8 @@
   {
    "frame": 186,
    "t": 6.2,
-   "latency_ms": 13.8,
-   "ema_ms": 14.5,
+   "latency_ms": 14.4,
+   "ema_ms": 14.14,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -3964,18 +3964,18 @@
   {
    "frame": 187,
    "t": 6.233,
-   "latency_ms": 13.63,
-   "ema_ms": 14.35,
+   "latency_ms": 13.9,
+   "ema_ms": 14.1,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 6,
+    "button": 7,
     "input": 1,
-    "text": 5,
-    "card": 3
+    "card": 4,
+    "text": 5
    },
    "click": [
     976.9,
@@ -3985,18 +3985,18 @@
   {
    "frame": 188,
    "t": 6.267,
-   "latency_ms": 14.7,
-   "ema_ms": 14.41,
+   "latency_ms": 13.83,
+   "ema_ms": 14.05,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 21,
+   "n_dets": 22,
    "counts": {
     "icon": 7,
     "button": 6,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 3,
+    "text": 5
    },
    "click": [
     972.4,
@@ -4006,18 +4006,18 @@
   {
    "frame": 189,
    "t": 6.3,
-   "latency_ms": 14.05,
-   "ema_ms": 14.35,
+   "latency_ms": 14.93,
+   "ema_ms": 14.21,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "text": 5,
-    "card": 3
+    "card": 4,
+    "text": 5
    },
    "click": [
     968.4,
@@ -4027,8 +4027,8 @@
   {
    "frame": 190,
    "t": 6.333,
-   "latency_ms": 16.98,
-   "ema_ms": 14.82,
+   "latency_ms": 12.94,
+   "ema_ms": 13.98,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -4048,18 +4048,18 @@
   {
    "frame": 191,
    "t": 6.367,
-   "latency_ms": 13.3,
-   "ema_ms": 14.55,
+   "latency_ms": 14.0,
+   "ema_ms": 13.98,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 4,
+    "text": 5
    },
    "click": [
     962.2,
@@ -4069,17 +4069,17 @@
   {
    "frame": 192,
    "t": 6.4,
-   "latency_ms": 13.88,
-   "ema_ms": 14.43,
+   "latency_ms": 15.1,
+   "ema_ms": 14.18,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "card": 3,
+    "card": 4,
     "text": 5
    },
    "click": [
@@ -4090,18 +4090,18 @@
   {
    "frame": 193,
    "t": 6.433,
-   "latency_ms": 15.64,
-   "ema_ms": 14.65,
+   "latency_ms": 14.9,
+   "ema_ms": 14.31,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 4,
+    "text": 5
    },
    "click": [
     958.1,
@@ -4111,18 +4111,18 @@
   {
    "frame": 194,
    "t": 6.467,
-   "latency_ms": 15.45,
-   "ema_ms": 14.79,
+   "latency_ms": 17.04,
+   "ema_ms": 14.8,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 21,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
     "button": 6,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 4,
+    "text": 5
    },
    "click": [
     956.2,
@@ -4132,18 +4132,18 @@
   {
    "frame": 195,
    "t": 6.5,
-   "latency_ms": 14.87,
+   "latency_ms": 14.81,
    "ema_ms": 14.81,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 22,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
     "button": 6,
     "input": 1,
-    "text": 5,
-    "card": 3
+    "card": 4,
+    "text": 5
    },
    "click": [
     954.2,
@@ -4153,18 +4153,18 @@
   {
    "frame": 196,
    "t": 6.533,
-   "latency_ms": 14.63,
-   "ema_ms": 14.77,
+   "latency_ms": 14.32,
+   "ema_ms": 14.72,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 21,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
     "button": 6,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 4,
+    "text": 5
    },
    "click": [
     952.3,
@@ -4174,18 +4174,18 @@
   {
    "frame": 197,
    "t": 6.567,
-   "latency_ms": 14.14,
-   "ema_ms": 14.66,
+   "latency_ms": 14.7,
+   "ema_ms": 14.72,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 4,
+    "text": 5
    },
    "click": [
     950.2,
@@ -4195,18 +4195,18 @@
   {
    "frame": 198,
    "t": 6.6,
-   "latency_ms": 13.68,
-   "ema_ms": 14.48,
+   "latency_ms": 13.81,
+   "ema_ms": 14.55,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 4,
+    "text": 5
    },
    "click": [
     948.2,
@@ -4216,18 +4216,18 @@
   {
    "frame": 199,
    "t": 6.633,
-   "latency_ms": 14.23,
+   "latency_ms": 13.91,
    "ema_ms": 14.44,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 4,
+    "text": 5
    },
    "click": [
     946.1,
@@ -4237,8 +4237,8 @@
   {
    "frame": 200,
    "t": 6.667,
-   "latency_ms": 13.35,
-   "ema_ms": 14.24,
+   "latency_ms": 13.98,
+   "ema_ms": 14.35,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -4258,18 +4258,18 @@
   {
    "frame": 201,
    "t": 6.7,
-   "latency_ms": 13.65,
-   "ema_ms": 14.14,
+   "latency_ms": 15.1,
+   "ema_ms": 14.49,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "text": 5,
-    "card": 3
+    "card": 4,
+    "text": 5
    },
    "click": [
     942.0,
@@ -4279,18 +4279,18 @@
   {
    "frame": 202,
    "t": 6.733,
-   "latency_ms": 13.87,
-   "ema_ms": 14.09,
+   "latency_ms": 14.91,
+   "ema_ms": 14.56,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 21,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
     "button": 6,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 4,
+    "text": 5
    },
    "click": [
     939.8,
@@ -4300,18 +4300,18 @@
   {
    "frame": 203,
    "t": 6.767,
-   "latency_ms": 13.66,
-   "ema_ms": 14.01,
+   "latency_ms": 13.68,
+   "ema_ms": 14.4,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 22,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
     "button": 6,
     "input": 1,
-    "text": 5,
-    "card": 3
+    "card": 4,
+    "text": 5
    },
    "click": [
     937.7,
@@ -4321,15 +4321,15 @@
   {
    "frame": 204,
    "t": 6.8,
-   "latency_ms": 14.12,
-   "ema_ms": 14.03,
+   "latency_ms": 13.34,
+   "ema_ms": 14.21,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 6,
+    "button": 7,
     "input": 1,
     "card": 4,
     "text": 5
@@ -4342,18 +4342,18 @@
   {
    "frame": 205,
    "t": 6.833,
-   "latency_ms": 15.5,
-   "ema_ms": 14.3,
+   "latency_ms": 15.72,
+   "ema_ms": 14.48,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 21,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
     "button": 6,
     "input": 1,
-    "text": 5,
-    "card": 2
+    "card": 4,
+    "text": 5
    },
    "click": [
     933.5,
@@ -4363,18 +4363,18 @@
   {
    "frame": 206,
    "t": 6.867,
-   "latency_ms": 13.63,
-   "ema_ms": 14.18,
+   "latency_ms": 15.26,
+   "ema_ms": 14.62,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 6,
+    "button": 7,
     "input": 1,
-    "text": 5,
-    "card": 3
+    "card": 4,
+    "text": 5
    },
    "click": [
     931.3,
@@ -4384,18 +4384,18 @@
   {
    "frame": 207,
    "t": 6.9,
-   "latency_ms": 13.65,
-   "ema_ms": 14.08,
+   "latency_ms": 14.04,
+   "ema_ms": 14.52,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "text": 5,
-    "card": 3
+    "card": 4,
+    "text": 5
    },
    "click": [
     929.2,
@@ -4405,15 +4405,15 @@
   {
    "frame": 208,
    "t": 6.933,
-   "latency_ms": 16.27,
-   "ema_ms": 14.47,
+   "latency_ms": 13.3,
+   "ema_ms": 14.3,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 24,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "card": 4,
     "text": 5
@@ -4426,15 +4426,15 @@
   {
    "frame": 209,
    "t": 6.967,
-   "latency_ms": 13.48,
-   "ema_ms": 14.3,
+   "latency_ms": 16.33,
+   "ema_ms": 14.67,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 24,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "card": 4,
     "text": 5
@@ -4447,155 +4447,8 @@
   {
    "frame": 210,
    "t": 7.0,
-   "latency_ms": 15.6,
-   "ema_ms": 14.53,
-   "active_tiles": 9,
-   "active_frac": 0.0011,
-   "active_pct": 0.11,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 6,
-    "input": 1,
-    "card": 4,
-    "text": 5
-   },
-   "click": [
-    922.9,
-    714.2
-   ]
-  },
-  {
-   "frame": 211,
-   "t": 7.033,
-   "latency_ms": 14.14,
-   "ema_ms": 14.46,
-   "active_tiles": 7,
-   "active_frac": 0.00086,
-   "active_pct": 0.086,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 6,
-    "input": 1,
-    "card": 4,
-    "text": 5
-   },
-   "click": [
-    920.8,
-    712.1
-   ]
-  },
-  {
-   "frame": 212,
-   "t": 7.067,
-   "latency_ms": 13.54,
-   "ema_ms": 14.29,
-   "active_tiles": 7,
-   "active_frac": 0.00086,
-   "active_pct": 0.086,
-   "n_dets": 22,
-   "counts": {
-    "icon": 7,
-    "button": 6,
-    "input": 1,
-    "card": 3,
-    "text": 5
-   },
-   "click": [
-    918.7,
-    709.8
-   ]
-  },
-  {
-   "frame": 213,
-   "t": 7.1,
-   "latency_ms": 12.83,
-   "ema_ms": 14.03,
-   "active_tiles": 6,
-   "active_frac": 0.00074,
-   "active_pct": 0.074,
-   "n_dets": 22,
-   "counts": {
-    "icon": 7,
-    "button": 6,
-    "input": 1,
-    "card": 3,
-    "text": 5
-   },
-   "click": [
-    916.6,
-    707.6
-   ]
-  },
-  {
-   "frame": 214,
-   "t": 7.133,
-   "latency_ms": 14.33,
-   "ema_ms": 14.08,
-   "active_tiles": 6,
-   "active_frac": 0.00074,
-   "active_pct": 0.074,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 7,
-    "input": 1,
-    "text": 5,
-    "card": 3
-   },
-   "click": [
-    914.6,
-    705.3
-   ]
-  },
-  {
-   "frame": 215,
-   "t": 7.167,
-   "latency_ms": 13.95,
-   "ema_ms": 14.06,
-   "active_tiles": 8,
-   "active_frac": 0.00098,
-   "active_pct": 0.098,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 7,
-    "input": 1,
-    "text": 5,
-    "card": 3
-   },
-   "click": [
-    912.6,
-    703.0
-   ]
-  },
-  {
-   "frame": 216,
-   "t": 7.2,
-   "latency_ms": 13.57,
-   "ema_ms": 13.97,
-   "active_tiles": 10,
-   "active_frac": 0.00123,
-   "active_pct": 0.123,
-   "n_dets": 23,
-   "counts": {
-    "icon": 7,
-    "button": 7,
-    "input": 1,
-    "text": 5,
-    "card": 3
-   },
-   "click": [
-    910.7,
-    700.7
-   ]
-  },
-  {
-   "frame": 217,
-   "t": 7.233,
-   "latency_ms": 13.98,
-   "ema_ms": 13.97,
+   "latency_ms": 12.87,
+   "ema_ms": 14.34,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -4608,6 +4461,153 @@
     "text": 5
    },
    "click": [
+    922.9,
+    714.2
+   ]
+  },
+  {
+   "frame": 211,
+   "t": 7.033,
+   "latency_ms": 13.65,
+   "ema_ms": 14.22,
+   "active_tiles": 7,
+   "active_frac": 0.00086,
+   "active_pct": 0.086,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 7,
+    "input": 1,
+    "card": 4,
+    "text": 5
+   },
+   "click": [
+    920.8,
+    712.1
+   ]
+  },
+  {
+   "frame": 212,
+   "t": 7.067,
+   "latency_ms": 14.62,
+   "ema_ms": 14.29,
+   "active_tiles": 7,
+   "active_frac": 0.00086,
+   "active_pct": 0.086,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 7,
+    "input": 1,
+    "card": 4,
+    "text": 5
+   },
+   "click": [
+    918.7,
+    709.8
+   ]
+  },
+  {
+   "frame": 213,
+   "t": 7.1,
+   "latency_ms": 14.45,
+   "ema_ms": 14.32,
+   "active_tiles": 6,
+   "active_frac": 0.00074,
+   "active_pct": 0.074,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 7,
+    "input": 1,
+    "card": 4,
+    "text": 5
+   },
+   "click": [
+    916.6,
+    707.6
+   ]
+  },
+  {
+   "frame": 214,
+   "t": 7.133,
+   "latency_ms": 13.9,
+   "ema_ms": 14.24,
+   "active_tiles": 6,
+   "active_frac": 0.00074,
+   "active_pct": 0.074,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 8,
+    "input": 1,
+    "text": 5,
+    "card": 3
+   },
+   "click": [
+    914.6,
+    705.3
+   ]
+  },
+  {
+   "frame": 215,
+   "t": 7.167,
+   "latency_ms": 14.78,
+   "ema_ms": 14.34,
+   "active_tiles": 8,
+   "active_frac": 0.00098,
+   "active_pct": 0.098,
+   "n_dets": 25,
+   "counts": {
+    "icon": 7,
+    "button": 8,
+    "input": 1,
+    "card": 4,
+    "text": 5
+   },
+   "click": [
+    912.6,
+    703.0
+   ]
+  },
+  {
+   "frame": 216,
+   "t": 7.2,
+   "latency_ms": 15.94,
+   "ema_ms": 14.63,
+   "active_tiles": 10,
+   "active_frac": 0.00123,
+   "active_pct": 0.123,
+   "n_dets": 24,
+   "counts": {
+    "icon": 7,
+    "button": 8,
+    "input": 1,
+    "text": 5,
+    "card": 3
+   },
+   "click": [
+    910.7,
+    700.7
+   ]
+  },
+  {
+   "frame": 217,
+   "t": 7.233,
+   "latency_ms": 19.49,
+   "ema_ms": 15.5,
+   "active_tiles": 9,
+   "active_frac": 0.0011,
+   "active_pct": 0.11,
+   "n_dets": 25,
+   "counts": {
+    "icon": 7,
+    "button": 8,
+    "input": 1,
+    "card": 4,
+    "text": 5
+   },
+   "click": [
     908.7,
     698.4
    ]
@@ -4615,15 +4615,15 @@
   {
    "frame": 218,
    "t": 7.267,
-   "latency_ms": 15.13,
-   "ema_ms": 14.18,
+   "latency_ms": 15.97,
+   "ema_ms": 15.59,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4636,15 +4636,15 @@
   {
    "frame": 219,
    "t": 7.3,
-   "latency_ms": 14.98,
-   "ema_ms": 14.33,
+   "latency_ms": 14.68,
+   "ema_ms": 15.43,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4657,15 +4657,15 @@
   {
    "frame": 220,
    "t": 7.333,
-   "latency_ms": 13.49,
-   "ema_ms": 14.17,
+   "latency_ms": 14.52,
+   "ema_ms": 15.26,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4678,15 +4678,15 @@
   {
    "frame": 221,
    "t": 7.367,
-   "latency_ms": 16.43,
-   "ema_ms": 14.58,
+   "latency_ms": 16.46,
+   "ema_ms": 15.48,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4699,15 +4699,15 @@
   {
    "frame": 222,
    "t": 7.4,
-   "latency_ms": 15.26,
-   "ema_ms": 14.7,
+   "latency_ms": 15.01,
+   "ema_ms": 15.39,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4720,15 +4720,15 @@
   {
    "frame": 223,
    "t": 7.433,
-   "latency_ms": 15.45,
-   "ema_ms": 14.84,
+   "latency_ms": 14.78,
+   "ema_ms": 15.28,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4741,15 +4741,15 @@
   {
    "frame": 224,
    "t": 7.467,
-   "latency_ms": 14.29,
-   "ema_ms": 14.74,
+   "latency_ms": 14.09,
+   "ema_ms": 15.07,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4762,15 +4762,15 @@
   {
    "frame": 225,
    "t": 7.5,
-   "latency_ms": 14.7,
-   "ema_ms": 14.73,
+   "latency_ms": 14.81,
+   "ema_ms": 15.02,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4783,17 +4783,17 @@
   {
    "frame": 226,
    "t": 7.533,
-   "latency_ms": 13.3,
-   "ema_ms": 14.47,
+   "latency_ms": 14.22,
+   "ema_ms": 14.88,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 8,
     "input": 1,
-    "text": 4,
+    "text": 5,
     "card": 3
    },
    "click": [
@@ -4804,15 +4804,15 @@
   {
    "frame": 227,
    "t": 7.567,
-   "latency_ms": 13.66,
-   "ema_ms": 14.33,
+   "latency_ms": 14.02,
+   "ema_ms": 14.72,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4825,15 +4825,15 @@
   {
    "frame": 228,
    "t": 7.6,
-   "latency_ms": 13.93,
-   "ema_ms": 14.26,
+   "latency_ms": 13.65,
+   "ema_ms": 14.53,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -4846,15 +4846,15 @@
   {
    "frame": 229,
    "t": 7.633,
-   "latency_ms": 13.87,
-   "ema_ms": 14.19,
+   "latency_ms": 15.95,
+   "ema_ms": 14.78,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -4867,15 +4867,15 @@
   {
    "frame": 230,
    "t": 7.667,
-   "latency_ms": 14.35,
-   "ema_ms": 14.22,
+   "latency_ms": 14.0,
+   "ema_ms": 14.64,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -4888,15 +4888,15 @@
   {
    "frame": 231,
    "t": 7.7,
-   "latency_ms": 13.6,
-   "ema_ms": 14.11,
+   "latency_ms": 14.13,
+   "ema_ms": 14.55,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -4909,15 +4909,15 @@
   {
    "frame": 232,
    "t": 7.733,
-   "latency_ms": 14.97,
-   "ema_ms": 14.26,
+   "latency_ms": 13.93,
+   "ema_ms": 14.44,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4930,15 +4930,15 @@
   {
    "frame": 233,
    "t": 7.767,
-   "latency_ms": 14.61,
-   "ema_ms": 14.32,
+   "latency_ms": 14.45,
+   "ema_ms": 14.44,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -4951,15 +4951,15 @@
   {
    "frame": 234,
    "t": 7.8,
-   "latency_ms": 14.41,
-   "ema_ms": 14.34,
+   "latency_ms": 13.72,
+   "ema_ms": 14.31,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -4972,15 +4972,15 @@
   {
    "frame": 235,
    "t": 7.833,
-   "latency_ms": 13.84,
-   "ema_ms": 14.25,
+   "latency_ms": 14.08,
+   "ema_ms": 14.27,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -4993,15 +4993,15 @@
   {
    "frame": 236,
    "t": 7.867,
-   "latency_ms": 15.18,
-   "ema_ms": 14.42,
+   "latency_ms": 14.68,
+   "ema_ms": 14.34,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -5014,15 +5014,15 @@
   {
    "frame": 237,
    "t": 7.9,
-   "latency_ms": 14.27,
-   "ema_ms": 14.39,
+   "latency_ms": 14.07,
+   "ema_ms": 14.29,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5035,15 +5035,15 @@
   {
    "frame": 238,
    "t": 7.933,
-   "latency_ms": 13.78,
-   "ema_ms": 14.28,
+   "latency_ms": 14.25,
+   "ema_ms": 14.29,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5056,15 +5056,15 @@
   {
    "frame": 239,
    "t": 7.967,
-   "latency_ms": 14.01,
-   "ema_ms": 14.23,
+   "latency_ms": 13.77,
+   "ema_ms": 14.19,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5077,15 +5077,15 @@
   {
    "frame": 240,
    "t": 8.0,
-   "latency_ms": 14.34,
-   "ema_ms": 14.25,
+   "latency_ms": 14.12,
+   "ema_ms": 14.18,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5098,15 +5098,15 @@
   {
    "frame": 241,
    "t": 8.033,
-   "latency_ms": 13.41,
-   "ema_ms": 14.1,
+   "latency_ms": 14.57,
+   "ema_ms": 14.25,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5119,15 +5119,15 @@
   {
    "frame": 242,
    "t": 8.067,
-   "latency_ms": 16.87,
-   "ema_ms": 14.6,
+   "latency_ms": 13.38,
+   "ema_ms": 14.09,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5140,15 +5140,15 @@
   {
    "frame": 243,
    "t": 8.1,
-   "latency_ms": 13.72,
-   "ema_ms": 14.44,
+   "latency_ms": 16.18,
+   "ema_ms": 14.47,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5161,15 +5161,15 @@
   {
    "frame": 244,
    "t": 8.133,
-   "latency_ms": 13.26,
-   "ema_ms": 14.23,
+   "latency_ms": 14.67,
+   "ema_ms": 14.5,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5182,15 +5182,15 @@
   {
    "frame": 245,
    "t": 8.167,
-   "latency_ms": 13.18,
-   "ema_ms": 14.04,
+   "latency_ms": 14.67,
+   "ema_ms": 14.53,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5203,15 +5203,15 @@
   {
    "frame": 246,
    "t": 8.2,
-   "latency_ms": 13.41,
-   "ema_ms": 13.93,
+   "latency_ms": 13.42,
+   "ema_ms": 14.33,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5224,15 +5224,15 @@
   {
    "frame": 247,
    "t": 8.233,
-   "latency_ms": 14.24,
-   "ema_ms": 13.98,
+   "latency_ms": 14.44,
+   "ema_ms": 14.35,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5245,15 +5245,15 @@
   {
    "frame": 248,
    "t": 8.267,
-   "latency_ms": 14.24,
-   "ema_ms": 14.03,
+   "latency_ms": 13.3,
+   "ema_ms": 14.16,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5266,15 +5266,15 @@
   {
    "frame": 249,
    "t": 8.3,
-   "latency_ms": 13.43,
-   "ema_ms": 13.92,
+   "latency_ms": 14.26,
+   "ema_ms": 14.18,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5287,15 +5287,15 @@
   {
    "frame": 250,
    "t": 8.333,
-   "latency_ms": 14.15,
-   "ema_ms": 13.96,
+   "latency_ms": 13.91,
+   "ema_ms": 14.13,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5308,15 +5308,15 @@
   {
    "frame": 251,
    "t": 8.367,
-   "latency_ms": 14.15,
-   "ema_ms": 14.0,
+   "latency_ms": 14.09,
+   "ema_ms": 14.12,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5329,15 +5329,15 @@
   {
    "frame": 252,
    "t": 8.4,
-   "latency_ms": 14.48,
-   "ema_ms": 14.08,
+   "latency_ms": 14.55,
+   "ema_ms": 14.2,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5350,15 +5350,15 @@
   {
    "frame": 253,
    "t": 8.433,
-   "latency_ms": 13.26,
-   "ema_ms": 13.93,
+   "latency_ms": 14.89,
+   "ema_ms": 14.33,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5371,18 +5371,18 @@
   {
    "frame": 254,
    "t": 8.467,
-   "latency_ms": 15.75,
-   "ema_ms": 14.26,
+   "latency_ms": 14.03,
+   "ema_ms": 14.27,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 23,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
-    "text": 5,
-    "card": 3
+    "card": 4,
+    "text": 5
    },
    "click": [
     869.0,
@@ -5392,15 +5392,15 @@
   {
    "frame": 255,
    "t": 8.5,
-   "latency_ms": 15.51,
-   "ema_ms": 14.49,
+   "latency_ms": 13.88,
+   "ema_ms": 14.2,
    "active_tiles": 11,
    "active_frac": 0.00135,
    "active_pct": 0.135,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5413,17 +5413,17 @@
   {
    "frame": 256,
    "t": 8.533,
-   "latency_ms": 13.21,
-   "ema_ms": 14.26,
+   "latency_ms": 14.13,
+   "ema_ms": 14.19,
    "active_tiles": 11,
    "active_frac": 0.00135,
    "active_pct": 0.135,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 8,
     "input": 1,
-    "text": 4,
+    "text": 5,
     "card": 3
    },
    "click": [
@@ -5434,15 +5434,15 @@
   {
    "frame": 257,
    "t": 8.567,
-   "latency_ms": 14.15,
-   "ema_ms": 14.24,
+   "latency_ms": 15.06,
+   "ema_ms": 14.34,
    "active_tiles": 13,
    "active_frac": 0.00159,
    "active_pct": 0.159,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5455,15 +5455,15 @@
   {
    "frame": 258,
    "t": 8.6,
-   "latency_ms": 13.28,
-   "ema_ms": 14.07,
+   "latency_ms": 15.47,
+   "ema_ms": 14.55,
    "active_tiles": 14,
    "active_frac": 0.00172,
    "active_pct": 0.172,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5476,17 +5476,17 @@
   {
    "frame": 259,
    "t": 8.633,
-   "latency_ms": 13.85,
-   "ema_ms": 14.03,
+   "latency_ms": 13.33,
+   "ema_ms": 14.33,
    "active_tiles": 17,
    "active_frac": 0.00208,
    "active_pct": 0.208,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 8,
     "input": 1,
-    "text": 4,
+    "text": 5,
     "card": 3
    },
    "click": [
@@ -5497,18 +5497,18 @@
   {
    "frame": 260,
    "t": 8.667,
-   "latency_ms": 13.48,
-   "ema_ms": 13.93,
+   "latency_ms": 14.34,
+   "ema_ms": 14.33,
    "active_tiles": 18,
    "active_frac": 0.00221,
    "active_pct": 0.221,
-   "n_dets": 23,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
-    "text": 4,
-    "card": 3
+    "card": 4,
+    "text": 4
    },
    "click": [
     864.1,
@@ -5518,17 +5518,17 @@
   {
    "frame": 261,
    "t": 8.7,
-   "latency_ms": 13.62,
-   "ema_ms": 13.87,
+   "latency_ms": 13.94,
+   "ema_ms": 14.26,
    "active_tiles": 22,
    "active_frac": 0.0027,
    "active_pct": 0.27,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 8,
     "input": 1,
-    "text": 4,
+    "text": 5,
     "card": 3
    },
    "click": [
@@ -5539,8 +5539,8 @@
   {
    "frame": 262,
    "t": 8.733,
-   "latency_ms": 14.8,
-   "ema_ms": 14.04,
+   "latency_ms": 13.07,
+   "ema_ms": 14.05,
    "active_tiles": 25,
    "active_frac": 0.00306,
    "active_pct": 0.306,
@@ -5560,18 +5560,18 @@
   {
    "frame": 263,
    "t": 8.767,
-   "latency_ms": 14.46,
-   "ema_ms": 14.11,
+   "latency_ms": 14.66,
+   "ema_ms": 14.16,
    "active_tiles": 29,
    "active_frac": 0.00355,
    "active_pct": 0.355,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
     "card": 4,
-    "text": 3
+    "text": 5
    },
    "click": [
     861.6,
@@ -5581,18 +5581,18 @@
   {
    "frame": 264,
    "t": 8.8,
-   "latency_ms": 14.0,
-   "ema_ms": 14.09,
+   "latency_ms": 14.75,
+   "ema_ms": 14.26,
    "active_tiles": 32,
    "active_frac": 0.00392,
    "active_pct": 0.392,
-   "n_dets": 22,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 7,
     "input": 1,
-    "card": 3,
-    "text": 3
+    "card": 4,
+    "text": 4
    },
    "click": [
     860.8,
@@ -5602,15 +5602,15 @@
   {
    "frame": 265,
    "t": 8.833,
-   "latency_ms": 15.04,
-   "ema_ms": 14.26,
+   "latency_ms": 14.37,
+   "ema_ms": 14.28,
    "active_tiles": 32,
    "active_frac": 0.00392,
    "active_pct": 0.392,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5623,15 +5623,15 @@
   {
    "frame": 266,
    "t": 8.867,
-   "latency_ms": 13.91,
-   "ema_ms": 14.2,
+   "latency_ms": 13.35,
+   "ema_ms": 14.11,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 24,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "card": 4,
     "text": 5
@@ -5644,15 +5644,15 @@
   {
    "frame": 267,
    "t": 8.9,
-   "latency_ms": 13.53,
-   "ema_ms": 14.08,
+   "latency_ms": 13.76,
+   "ema_ms": 14.05,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5665,15 +5665,15 @@
   {
    "frame": 268,
    "t": 8.933,
-   "latency_ms": 14.14,
-   "ema_ms": 14.09,
+   "latency_ms": 14.72,
+   "ema_ms": 14.17,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 24,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "card": 4,
     "text": 5
@@ -5686,15 +5686,15 @@
   {
    "frame": 269,
    "t": 8.967,
-   "latency_ms": 15.33,
-   "ema_ms": 14.31,
+   "latency_ms": 14.75,
+   "ema_ms": 14.27,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5707,15 +5707,15 @@
   {
    "frame": 270,
    "t": 9.0,
-   "latency_ms": 17.04,
-   "ema_ms": 14.8,
+   "latency_ms": 13.94,
+   "ema_ms": 14.21,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5728,15 +5728,15 @@
   {
    "frame": 271,
    "t": 9.033,
-   "latency_ms": 14.54,
-   "ema_ms": 14.76,
+   "latency_ms": 13.94,
+   "ema_ms": 14.16,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5749,15 +5749,15 @@
   {
    "frame": 272,
    "t": 9.067,
-   "latency_ms": 13.49,
-   "ema_ms": 14.53,
+   "latency_ms": 14.09,
+   "ema_ms": 14.15,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5770,15 +5770,15 @@
   {
    "frame": 273,
    "t": 9.1,
-   "latency_ms": 13.53,
-   "ema_ms": 14.35,
+   "latency_ms": 14.13,
+   "ema_ms": 14.15,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5791,15 +5791,15 @@
   {
    "frame": 274,
    "t": 9.133,
-   "latency_ms": 15.14,
-   "ema_ms": 14.49,
+   "latency_ms": 14.2,
+   "ema_ms": 14.16,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5812,15 +5812,15 @@
   {
    "frame": 275,
    "t": 9.167,
-   "latency_ms": 13.42,
-   "ema_ms": 14.3,
+   "latency_ms": 13.02,
+   "ema_ms": 13.95,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5833,15 +5833,15 @@
   {
    "frame": 276,
    "t": 9.2,
-   "latency_ms": 17.54,
-   "ema_ms": 14.88,
+   "latency_ms": 15.23,
+   "ema_ms": 14.18,
    "active_tiles": 11,
    "active_frac": 0.00135,
    "active_pct": 0.135,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5854,15 +5854,15 @@
   {
    "frame": 277,
    "t": 9.233,
-   "latency_ms": 13.95,
-   "ema_ms": 14.72,
+   "latency_ms": 14.35,
+   "ema_ms": 14.21,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -5875,15 +5875,15 @@
   {
    "frame": 278,
    "t": 9.267,
-   "latency_ms": 16.22,
-   "ema_ms": 14.99,
+   "latency_ms": 13.8,
+   "ema_ms": 14.14,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -5896,15 +5896,15 @@
   {
    "frame": 279,
    "t": 9.3,
-   "latency_ms": 14.82,
-   "ema_ms": 14.96,
+   "latency_ms": 14.62,
+   "ema_ms": 14.22,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -5917,15 +5917,15 @@
   {
    "frame": 280,
    "t": 9.333,
-   "latency_ms": 15.67,
-   "ema_ms": 15.08,
+   "latency_ms": 15.46,
+   "ema_ms": 14.45,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -5938,15 +5938,15 @@
   {
    "frame": 281,
    "t": 9.367,
-   "latency_ms": 15.74,
-   "ema_ms": 15.2,
+   "latency_ms": 14.7,
+   "ema_ms": 14.49,
    "active_tiles": 11,
    "active_frac": 0.00135,
    "active_pct": 0.135,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -5959,15 +5959,15 @@
   {
    "frame": 282,
    "t": 9.4,
-   "latency_ms": 14.9,
-   "ema_ms": 15.15,
+   "latency_ms": 13.08,
+   "ema_ms": 14.24,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -5980,17 +5980,17 @@
   {
    "frame": 283,
    "t": 9.433,
-   "latency_ms": 14.13,
-   "ema_ms": 14.96,
+   "latency_ms": 14.08,
+   "ema_ms": 14.21,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "button": 8,
     "input": 1,
-    "text": 4,
+    "text": 5,
     "card": 3
    },
    "click": [
@@ -6001,15 +6001,15 @@
   {
    "frame": 284,
    "t": 9.467,
-   "latency_ms": 13.31,
-   "ema_ms": 14.67,
+   "latency_ms": 15.58,
+   "ema_ms": 14.46,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -6022,15 +6022,15 @@
   {
    "frame": 285,
    "t": 9.5,
-   "latency_ms": 13.61,
-   "ema_ms": 14.48,
+   "latency_ms": 15.25,
+   "ema_ms": 14.6,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -6043,15 +6043,15 @@
   {
    "frame": 286,
    "t": 9.533,
-   "latency_ms": 14.12,
-   "ema_ms": 14.41,
+   "latency_ms": 13.4,
+   "ema_ms": 14.38,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -6064,15 +6064,15 @@
   {
    "frame": 287,
    "t": 9.567,
-   "latency_ms": 14.68,
-   "ema_ms": 14.46,
+   "latency_ms": 14.03,
+   "ema_ms": 14.32,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -6085,15 +6085,15 @@
   {
    "frame": 288,
    "t": 9.6,
-   "latency_ms": 13.91,
-   "ema_ms": 14.36,
+   "latency_ms": 13.81,
+   "ema_ms": 14.23,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 4,
     "card": 3
@@ -6106,15 +6106,15 @@
   {
    "frame": 289,
    "t": 9.633,
-   "latency_ms": 13.07,
-   "ema_ms": 14.13,
+   "latency_ms": 13.34,
+   "ema_ms": 14.07,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6127,15 +6127,15 @@
   {
    "frame": 290,
    "t": 9.667,
-   "latency_ms": 13.55,
-   "ema_ms": 14.03,
+   "latency_ms": 13.75,
+   "ema_ms": 14.01,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6148,15 +6148,15 @@
   {
    "frame": 291,
    "t": 9.7,
-   "latency_ms": 14.29,
-   "ema_ms": 14.07,
+   "latency_ms": 14.23,
+   "ema_ms": 14.05,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6169,15 +6169,15 @@
   {
    "frame": 292,
    "t": 9.733,
-   "latency_ms": 16.95,
-   "ema_ms": 14.59,
+   "latency_ms": 14.64,
+   "ema_ms": 14.15,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6191,14 +6191,14 @@
    "frame": 293,
    "t": 9.767,
    "latency_ms": 14.78,
-   "ema_ms": 14.63,
+   "ema_ms": 14.27,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6211,16 +6211,16 @@
   {
    "frame": 294,
    "t": 9.8,
-   "latency_ms": 12.82,
-   "ema_ms": 14.3,
+   "latency_ms": 15.03,
+   "ema_ms": 14.41,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
+    "button": 9,
     "input": 1,
-    "button": 8,
     "text": 4,
     "card": 3
    },
@@ -6232,15 +6232,15 @@
   {
    "frame": 295,
    "t": 9.833,
-   "latency_ms": 13.91,
-   "ema_ms": 14.23,
+   "latency_ms": 14.13,
+   "ema_ms": 14.36,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 24,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 9,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6253,17 +6253,17 @@
   {
    "frame": 296,
    "t": 9.867,
-   "latency_ms": 12.83,
-   "ema_ms": 13.98,
+   "latency_ms": 14.13,
+   "ema_ms": 14.31,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 23,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "text": 6,
+    "button": 8,
     "input": 1,
-    "text": 5,
     "card": 3
    },
    "click": [
@@ -6274,17 +6274,17 @@
   {
    "frame": 297,
    "t": 9.9,
-   "latency_ms": 12.96,
-   "ema_ms": 13.79,
+   "latency_ms": 14.88,
+   "ema_ms": 14.42,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "text": 6,
+    "button": 8,
     "input": 1,
-    "text": 5,
     "card": 3
    },
    "click": [
@@ -6295,15 +6295,15 @@
   {
    "frame": 298,
    "t": 9.933,
-   "latency_ms": 14.28,
-   "ema_ms": 13.88,
+   "latency_ms": 14.27,
+   "ema_ms": 14.39,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6316,15 +6316,15 @@
   {
    "frame": 299,
    "t": 9.967,
-   "latency_ms": 14.58,
-   "ema_ms": 14.01,
+   "latency_ms": 13.86,
+   "ema_ms": 14.3,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 22,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 2
@@ -6337,17 +6337,17 @@
   {
    "frame": 300,
    "t": 10.0,
-   "latency_ms": 14.19,
-   "ema_ms": 14.04,
+   "latency_ms": 14.35,
+   "ema_ms": 14.31,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
-    "button": 6,
     "card": 3
    },
    "click": [
@@ -6358,15 +6358,15 @@
   {
    "frame": 301,
    "t": 10.033,
-   "latency_ms": 14.33,
-   "ema_ms": 14.09,
+   "latency_ms": 14.41,
+   "ema_ms": 14.32,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6379,15 +6379,15 @@
   {
    "frame": 302,
    "t": 10.067,
-   "latency_ms": 13.56,
-   "ema_ms": 14.0,
+   "latency_ms": 15.88,
+   "ema_ms": 14.6,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6400,15 +6400,15 @@
   {
    "frame": 303,
    "t": 10.1,
-   "latency_ms": 14.11,
-   "ema_ms": 14.02,
+   "latency_ms": 15.44,
+   "ema_ms": 14.75,
    "active_tiles": 11,
    "active_frac": 0.00135,
    "active_pct": 0.135,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6421,17 +6421,17 @@
   {
    "frame": 304,
    "t": 10.133,
-   "latency_ms": 13.87,
-   "ema_ms": 13.99,
+   "latency_ms": 13.6,
+   "ema_ms": 14.55,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
-    "button": 6,
     "card": 3
    },
    "click": [
@@ -6442,17 +6442,17 @@
   {
    "frame": 305,
    "t": 10.167,
-   "latency_ms": 14.63,
-   "ema_ms": 14.1,
+   "latency_ms": 14.81,
+   "ema_ms": 14.59,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
-    "button": 6,
     "card": 3
    },
    "click": [
@@ -6463,15 +6463,15 @@
   {
    "frame": 306,
    "t": 10.2,
-   "latency_ms": 13.5,
-   "ema_ms": 14.0,
+   "latency_ms": 13.97,
+   "ema_ms": 14.48,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6484,15 +6484,15 @@
   {
    "frame": 307,
    "t": 10.233,
-   "latency_ms": 13.4,
-   "ema_ms": 13.89,
+   "latency_ms": 13.67,
+   "ema_ms": 14.34,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6505,15 +6505,15 @@
   {
    "frame": 308,
    "t": 10.267,
-   "latency_ms": 13.71,
-   "ema_ms": 13.86,
+   "latency_ms": 14.7,
+   "ema_ms": 14.4,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6526,15 +6526,15 @@
   {
    "frame": 309,
    "t": 10.3,
-   "latency_ms": 13.3,
-   "ema_ms": 13.76,
+   "latency_ms": 15.37,
+   "ema_ms": 14.58,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6547,15 +6547,15 @@
   {
    "frame": 310,
    "t": 10.333,
-   "latency_ms": 13.84,
-   "ema_ms": 13.77,
+   "latency_ms": 15.03,
+   "ema_ms": 14.66,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6568,15 +6568,15 @@
   {
    "frame": 311,
    "t": 10.367,
-   "latency_ms": 13.03,
-   "ema_ms": 13.64,
+   "latency_ms": 13.96,
+   "ema_ms": 14.53,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6589,17 +6589,17 @@
   {
    "frame": 312,
    "t": 10.4,
-   "latency_ms": 14.42,
-   "ema_ms": 13.78,
+   "latency_ms": 13.47,
+   "ema_ms": 14.34,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "text": 6,
+    "button": 8,
     "input": 1,
-    "text": 5,
     "card": 3
    },
    "click": [
@@ -6610,15 +6610,15 @@
   {
    "frame": 313,
    "t": 10.433,
-   "latency_ms": 14.73,
-   "ema_ms": 13.95,
+   "latency_ms": 13.79,
+   "ema_ms": 14.24,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6631,15 +6631,15 @@
   {
    "frame": 314,
    "t": 10.467,
-   "latency_ms": 13.91,
-   "ema_ms": 13.94,
+   "latency_ms": 14.58,
+   "ema_ms": 14.3,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6652,17 +6652,17 @@
   {
    "frame": 315,
    "t": 10.5,
-   "latency_ms": 13.01,
-   "ema_ms": 13.78,
+   "latency_ms": 13.95,
+   "ema_ms": 14.24,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 22,
+   "n_dets": 25,
    "counts": {
     "icon": 7,
+    "text": 6,
+    "button": 8,
     "input": 1,
-    "text": 5,
-    "button": 6,
     "card": 3
    },
    "click": [
@@ -6673,15 +6673,15 @@
   {
    "frame": 316,
    "t": 10.533,
-   "latency_ms": 14.44,
-   "ema_ms": 13.9,
+   "latency_ms": 16.2,
+   "ema_ms": 14.59,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6694,15 +6694,15 @@
   {
    "frame": 317,
    "t": 10.567,
-   "latency_ms": 16.33,
-   "ema_ms": 14.33,
+   "latency_ms": 13.78,
+   "ema_ms": 14.45,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6715,17 +6715,17 @@
   {
    "frame": 318,
    "t": 10.6,
-   "latency_ms": 15.82,
-   "ema_ms": 14.6,
+   "latency_ms": 15.84,
+   "ema_ms": 14.7,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
+    "text": 6,
+    "button": 7,
     "input": 1,
-    "text": 5,
-    "button": 6,
     "card": 3
    },
    "click": [
@@ -6736,15 +6736,15 @@
   {
    "frame": 319,
    "t": 10.633,
-   "latency_ms": 15.14,
-   "ema_ms": 14.7,
+   "latency_ms": 14.02,
+   "ema_ms": 14.57,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6757,15 +6757,15 @@
   {
    "frame": 320,
    "t": 10.667,
-   "latency_ms": 13.85,
-   "ema_ms": 14.55,
+   "latency_ms": 13.84,
+   "ema_ms": 14.44,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
     "card": 3
@@ -6778,16 +6778,16 @@
   {
    "frame": 321,
    "t": 10.7,
-   "latency_ms": 14.23,
-   "ema_ms": 14.49,
+   "latency_ms": 15.11,
+   "ema_ms": 14.56,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
    "n_dets": 24,
    "counts": {
     "icon": 7,
-    "input": 2,
-    "button": 7,
+    "button": 8,
+    "input": 1,
     "text": 5,
     "card": 3
    },
@@ -6799,17 +6799,17 @@
   {
    "frame": 322,
    "t": 10.733,
-   "latency_ms": 13.61,
-   "ema_ms": 14.33,
+   "latency_ms": 14.33,
+   "ema_ms": 14.52,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 22,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
+    "button": 8,
     "input": 1,
     "text": 5,
-    "button": 6,
     "card": 3
    },
    "click": [
@@ -6820,17 +6820,17 @@
   {
    "frame": 323,
    "t": 10.767,
-   "latency_ms": 13.43,
-   "ema_ms": 14.17,
+   "latency_ms": 14.54,
+   "ema_ms": 14.52,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
-   "n_dets": 22,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
+    "button": 7,
     "input": 1,
     "text": 5,
-    "button": 6,
     "card": 3
    },
    "click": [
@@ -6841,17 +6841,17 @@
   {
    "frame": 324,
    "t": 10.8,
-   "latency_ms": 13.61,
-   "ema_ms": 14.07,
+   "latency_ms": 15.08,
+   "ema_ms": 14.62,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 23,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "input": 2,
+    "button": 8,
+    "input": 1,
     "text": 5,
-    "button": 6,
     "card": 3
    },
    "click": [
@@ -6862,17 +6862,17 @@
   {
    "frame": 325,
    "t": 10.833,
-   "latency_ms": 15.09,
-   "ema_ms": 14.25,
+   "latency_ms": 14.85,
+   "ema_ms": 14.66,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
-   "n_dets": 22,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
+    "button": 7,
     "input": 1,
     "text": 5,
-    "button": 6,
     "card": 3
    },
    "click": [
@@ -6883,16 +6883,16 @@
   {
    "frame": 326,
    "t": 10.867,
-   "latency_ms": 13.63,
-   "ema_ms": 14.14,
-   "active_tiles": 100,
-   "active_frac": 0.01225,
-   "active_pct": 1.225,
-   "n_dets": 23,
+   "latency_ms": 15.37,
+   "ema_ms": 14.79,
+   "active_tiles": 64,
+   "active_frac": 0.00784,
+   "active_pct": 0.784,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
-    "button": 7,
     "input": 1,
+    "button": 8,
     "text": 5,
     "card": 3
    },
@@ -6904,11 +6904,11 @@
   {
    "frame": 327,
    "t": 10.9,
-   "latency_ms": 14.11,
-   "ema_ms": 14.13,
-   "active_tiles": 131,
-   "active_frac": 0.01605,
-   "active_pct": 1.605,
+   "latency_ms": 14.18,
+   "ema_ms": 14.68,
+   "active_tiles": 87,
+   "active_frac": 0.01066,
+   "active_pct": 1.066,
    "n_dets": 23,
    "counts": {
     "icon": 7,
@@ -6925,18 +6925,18 @@
   {
    "frame": 328,
    "t": 10.933,
-   "latency_ms": 18.62,
-   "ema_ms": 14.94,
-   "active_tiles": 131,
-   "active_frac": 0.01605,
-   "active_pct": 1.605,
-   "n_dets": 23,
+   "latency_ms": 16.82,
+   "ema_ms": 15.07,
+   "active_tiles": 86,
+   "active_frac": 0.01054,
+   "active_pct": 1.054,
+   "n_dets": 24,
    "counts": {
     "icon": 7,
     "input": 1,
     "button": 8,
-    "text": 5,
-    "card": 2
+    "card": 3,
+    "text": 5
    },
    "click": [
     884.4,
@@ -6946,17 +6946,17 @@
   {
    "frame": 329,
    "t": 10.967,
-   "latency_ms": 13.81,
-   "ema_ms": 14.74,
-   "active_tiles": 121,
-   "active_frac": 0.01483,
-   "active_pct": 1.483,
-   "n_dets": 22,
+   "latency_ms": 13.37,
+   "ema_ms": 14.76,
+   "active_tiles": 80,
+   "active_frac": 0.0098,
+   "active_pct": 0.98,
+   "n_dets": 23,
    "counts": {
     "icon": 7,
     "button": 7,
     "input": 1,
-    "text": 4,
+    "text": 5,
     "card": 3
    },
    "click": [
@@ -6967,11 +6967,11 @@
   {
    "frame": 330,
    "t": 11.0,
-   "latency_ms": 15.34,
-   "ema_ms": 14.85,
-   "active_tiles": 113,
-   "active_frac": 0.01385,
-   "active_pct": 1.385,
+   "latency_ms": 14.09,
+   "ema_ms": 14.64,
+   "active_tiles": 81,
+   "active_frac": 0.00993,
+   "active_pct": 0.993,
    "n_dets": 22,
    "counts": {
     "icon": 7,
@@ -6988,15 +6988,15 @@
   {
    "frame": 331,
    "t": 11.033,
-   "latency_ms": 14.77,
-   "ema_ms": 14.83,
-   "active_tiles": 104,
-   "active_frac": 0.01275,
-   "active_pct": 1.275,
-   "n_dets": 23,
+   "latency_ms": 14.49,
+   "ema_ms": 14.61,
+   "active_tiles": 79,
+   "active_frac": 0.00968,
+   "active_pct": 0.968,
+   "n_dets": 22,
    "counts": {
     "icon": 7,
-    "button": 8,
+    "button": 7,
     "input": 1,
     "text": 4,
     "card": 3
@@ -7009,11 +7009,11 @@
   {
    "frame": 332,
    "t": 11.067,
-   "latency_ms": 14.61,
-   "ema_ms": 14.79,
-   "active_tiles": 93,
-   "active_frac": 0.0114,
-   "active_pct": 1.14,
+   "latency_ms": 14.41,
+   "ema_ms": 14.58,
+   "active_tiles": 74,
+   "active_frac": 0.00907,
+   "active_pct": 0.907,
    "n_dets": 23,
    "counts": {
     "icon": 7,
@@ -7030,11 +7030,11 @@
   {
    "frame": 333,
    "t": 11.1,
-   "latency_ms": 14.43,
-   "ema_ms": 14.73,
-   "active_tiles": 69,
-   "active_frac": 0.00846,
-   "active_pct": 0.846,
+   "latency_ms": 15.86,
+   "ema_ms": 14.81,
+   "active_tiles": 60,
+   "active_frac": 0.00735,
+   "active_pct": 0.735,
    "n_dets": 23,
    "counts": {
     "icon": 7,
@@ -7051,11 +7051,11 @@
   {
    "frame": 334,
    "t": 11.133,
-   "latency_ms": 13.47,
-   "ema_ms": 14.5,
-   "active_tiles": 48,
-   "active_frac": 0.00588,
-   "active_pct": 0.588,
+   "latency_ms": 13.74,
+   "ema_ms": 14.62,
+   "active_tiles": 45,
+   "active_frac": 0.00551,
+   "active_pct": 0.551,
    "n_dets": 24,
    "counts": {
     "icon": 7,
@@ -7072,11 +7072,11 @@
   {
    "frame": 335,
    "t": 11.167,
-   "latency_ms": 16.44,
-   "ema_ms": 14.85,
-   "active_tiles": 33,
-   "active_frac": 0.00404,
-   "active_pct": 0.404,
+   "latency_ms": 14.76,
+   "ema_ms": 14.64,
+   "active_tiles": 31,
+   "active_frac": 0.0038,
+   "active_pct": 0.38,
    "n_dets": 23,
    "counts": {
     "icon": 7,
@@ -7093,8 +7093,8 @@
   {
    "frame": 336,
    "t": 11.2,
-   "latency_ms": 13.27,
-   "ema_ms": 14.57,
+   "latency_ms": 14.28,
+   "ema_ms": 14.58,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7114,8 +7114,8 @@
   {
    "frame": 337,
    "t": 11.233,
-   "latency_ms": 15.28,
-   "ema_ms": 14.69,
+   "latency_ms": 14.69,
+   "ema_ms": 14.6,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7135,8 +7135,8 @@
   {
    "frame": 338,
    "t": 11.267,
-   "latency_ms": 15.57,
-   "ema_ms": 14.85,
+   "latency_ms": 13.51,
+   "ema_ms": 14.4,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7156,8 +7156,8 @@
   {
    "frame": 339,
    "t": 11.3,
-   "latency_ms": 13.28,
-   "ema_ms": 14.57,
+   "latency_ms": 14.48,
+   "ema_ms": 14.42,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7177,8 +7177,8 @@
   {
    "frame": 340,
    "t": 11.333,
-   "latency_ms": 14.19,
-   "ema_ms": 14.5,
+   "latency_ms": 15.85,
+   "ema_ms": 14.67,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7198,8 +7198,8 @@
   {
    "frame": 341,
    "t": 11.367,
-   "latency_ms": 14.2,
-   "ema_ms": 14.45,
+   "latency_ms": 14.84,
+   "ema_ms": 14.7,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -7219,8 +7219,8 @@
   {
    "frame": 342,
    "t": 11.4,
-   "latency_ms": 15.05,
-   "ema_ms": 14.56,
+   "latency_ms": 13.52,
+   "ema_ms": 14.49,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7240,8 +7240,8 @@
   {
    "frame": 343,
    "t": 11.433,
-   "latency_ms": 14.27,
-   "ema_ms": 14.5,
+   "latency_ms": 14.02,
+   "ema_ms": 14.41,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7261,8 +7261,8 @@
   {
    "frame": 344,
    "t": 11.467,
-   "latency_ms": 13.6,
-   "ema_ms": 14.34,
+   "latency_ms": 14.66,
+   "ema_ms": 14.45,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7282,8 +7282,8 @@
   {
    "frame": 345,
    "t": 11.5,
-   "latency_ms": 15.2,
-   "ema_ms": 14.5,
+   "latency_ms": 15.71,
+   "ema_ms": 14.68,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -7303,8 +7303,8 @@
   {
    "frame": 346,
    "t": 11.533,
-   "latency_ms": 15.13,
-   "ema_ms": 14.61,
+   "latency_ms": 13.9,
+   "ema_ms": 14.54,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7324,8 +7324,8 @@
   {
    "frame": 347,
    "t": 11.567,
-   "latency_ms": 14.6,
-   "ema_ms": 14.61,
+   "latency_ms": 13.78,
+   "ema_ms": 14.4,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7345,8 +7345,8 @@
   {
    "frame": 348,
    "t": 11.6,
-   "latency_ms": 13.42,
-   "ema_ms": 14.39,
+   "latency_ms": 15.36,
+   "ema_ms": 14.57,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7366,8 +7366,8 @@
   {
    "frame": 349,
    "t": 11.633,
-   "latency_ms": 17.09,
-   "ema_ms": 14.88,
+   "latency_ms": 14.53,
+   "ema_ms": 14.57,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -7387,8 +7387,8 @@
   {
    "frame": 350,
    "t": 11.667,
-   "latency_ms": 13.76,
-   "ema_ms": 14.68,
+   "latency_ms": 13.73,
+   "ema_ms": 14.42,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7408,8 +7408,8 @@
   {
    "frame": 351,
    "t": 11.7,
-   "latency_ms": 13.72,
-   "ema_ms": 14.51,
+   "latency_ms": 14.63,
+   "ema_ms": 14.45,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7429,8 +7429,8 @@
   {
    "frame": 352,
    "t": 11.733,
-   "latency_ms": 17.04,
-   "ema_ms": 14.96,
+   "latency_ms": 15.72,
+   "ema_ms": 14.68,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7450,8 +7450,8 @@
   {
    "frame": 353,
    "t": 11.767,
-   "latency_ms": 14.18,
-   "ema_ms": 14.82,
+   "latency_ms": 16.16,
+   "ema_ms": 14.95,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -7471,8 +7471,8 @@
   {
    "frame": 354,
    "t": 11.8,
-   "latency_ms": 14.23,
-   "ema_ms": 14.72,
+   "latency_ms": 14.39,
+   "ema_ms": 14.85,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -7492,8 +7492,8 @@
   {
    "frame": 355,
    "t": 11.833,
-   "latency_ms": 12.99,
-   "ema_ms": 14.4,
+   "latency_ms": 13.46,
+   "ema_ms": 14.6,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7513,8 +7513,8 @@
   {
    "frame": 356,
    "t": 11.867,
-   "latency_ms": 13.25,
-   "ema_ms": 14.2,
+   "latency_ms": 14.87,
+   "ema_ms": 14.65,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -7534,8 +7534,8 @@
   {
    "frame": 357,
    "t": 11.9,
-   "latency_ms": 17.53,
-   "ema_ms": 14.8,
+   "latency_ms": 15.22,
+   "ema_ms": 14.75,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -7555,8 +7555,8 @@
   {
    "frame": 358,
    "t": 11.933,
-   "latency_ms": 13.97,
-   "ema_ms": 14.65,
+   "latency_ms": 14.61,
+   "ema_ms": 14.72,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7576,8 +7576,8 @@
   {
    "frame": 359,
    "t": 11.967,
-   "latency_ms": 16.1,
-   "ema_ms": 14.91,
+   "latency_ms": 15.68,
+   "ema_ms": 14.9,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7597,8 +7597,8 @@
   {
    "frame": 360,
    "t": 12.0,
-   "latency_ms": 14.37,
-   "ema_ms": 14.81,
+   "latency_ms": 13.31,
+   "ema_ms": 14.61,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -7618,8 +7618,8 @@
   {
    "frame": 361,
    "t": 12.033,
-   "latency_ms": 17.55,
-   "ema_ms": 15.3,
+   "latency_ms": 17.56,
+   "ema_ms": 15.14,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7639,8 +7639,8 @@
   {
    "frame": 362,
    "t": 12.067,
-   "latency_ms": 13.66,
-   "ema_ms": 15.01,
+   "latency_ms": 13.42,
+   "ema_ms": 14.83,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7660,8 +7660,8 @@
   {
    "frame": 363,
    "t": 12.1,
-   "latency_ms": 13.5,
-   "ema_ms": 14.74,
+   "latency_ms": 13.55,
+   "ema_ms": 14.6,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7681,8 +7681,8 @@
   {
    "frame": 364,
    "t": 12.133,
-   "latency_ms": 15.73,
-   "ema_ms": 14.92,
+   "latency_ms": 14.32,
+   "ema_ms": 14.55,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -7702,8 +7702,8 @@
   {
    "frame": 365,
    "t": 12.167,
-   "latency_ms": 14.57,
-   "ema_ms": 14.85,
+   "latency_ms": 14.52,
+   "ema_ms": 14.55,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -7723,8 +7723,8 @@
   {
    "frame": 366,
    "t": 12.2,
-   "latency_ms": 19.81,
-   "ema_ms": 15.74,
+   "latency_ms": 13.95,
+   "ema_ms": 14.44,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -7744,8 +7744,8 @@
   {
    "frame": 367,
    "t": 12.233,
-   "latency_ms": 18.14,
-   "ema_ms": 16.18,
+   "latency_ms": 14.29,
+   "ema_ms": 14.41,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7765,8 +7765,8 @@
   {
    "frame": 368,
    "t": 12.267,
-   "latency_ms": 15.79,
-   "ema_ms": 16.11,
+   "latency_ms": 14.81,
+   "ema_ms": 14.48,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7786,8 +7786,8 @@
   {
    "frame": 369,
    "t": 12.3,
-   "latency_ms": 14.88,
-   "ema_ms": 15.89,
+   "latency_ms": 14.68,
+   "ema_ms": 14.52,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7807,8 +7807,8 @@
   {
    "frame": 370,
    "t": 12.333,
-   "latency_ms": 13.44,
-   "ema_ms": 15.44,
+   "latency_ms": 13.8,
+   "ema_ms": 14.39,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7828,8 +7828,8 @@
   {
    "frame": 371,
    "t": 12.367,
-   "latency_ms": 14.93,
-   "ema_ms": 15.35,
+   "latency_ms": 15.91,
+   "ema_ms": 14.66,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7849,8 +7849,8 @@
   {
    "frame": 372,
    "t": 12.4,
-   "latency_ms": 16.0,
-   "ema_ms": 15.47,
+   "latency_ms": 13.82,
+   "ema_ms": 14.51,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7870,8 +7870,8 @@
   {
    "frame": 373,
    "t": 12.433,
-   "latency_ms": 13.97,
-   "ema_ms": 15.2,
+   "latency_ms": 13.99,
+   "ema_ms": 14.42,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -7891,8 +7891,8 @@
   {
    "frame": 374,
    "t": 12.467,
-   "latency_ms": 13.35,
-   "ema_ms": 14.87,
+   "latency_ms": 16.08,
+   "ema_ms": 14.72,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7912,7 +7912,7 @@
   {
    "frame": 375,
    "t": 12.5,
-   "latency_ms": 13.25,
+   "latency_ms": 13.95,
    "ema_ms": 14.58,
    "active_tiles": 9,
    "active_frac": 0.0011,
@@ -7933,8 +7933,8 @@
   {
    "frame": 376,
    "t": 12.533,
-   "latency_ms": 14.17,
-   "ema_ms": 14.5,
+   "latency_ms": 14.24,
+   "ema_ms": 14.52,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -7954,8 +7954,8 @@
   {
    "frame": 377,
    "t": 12.567,
-   "latency_ms": 13.42,
-   "ema_ms": 14.31,
+   "latency_ms": 14.26,
+   "ema_ms": 14.47,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -7975,8 +7975,8 @@
   {
    "frame": 378,
    "t": 12.6,
-   "latency_ms": 13.49,
-   "ema_ms": 14.16,
+   "latency_ms": 13.59,
+   "ema_ms": 14.31,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -7996,8 +7996,8 @@
   {
    "frame": 379,
    "t": 12.633,
-   "latency_ms": 13.32,
-   "ema_ms": 14.01,
+   "latency_ms": 16.03,
+   "ema_ms": 14.62,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -8017,8 +8017,8 @@
   {
    "frame": 380,
    "t": 12.667,
-   "latency_ms": 15.06,
-   "ema_ms": 14.2,
+   "latency_ms": 15.1,
+   "ema_ms": 14.71,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8038,8 +8038,8 @@
   {
    "frame": 381,
    "t": 12.7,
-   "latency_ms": 13.55,
-   "ema_ms": 14.08,
+   "latency_ms": 13.65,
+   "ema_ms": 14.52,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8059,8 +8059,8 @@
   {
    "frame": 382,
    "t": 12.733,
-   "latency_ms": 13.63,
-   "ema_ms": 14.0,
+   "latency_ms": 13.52,
+   "ema_ms": 14.34,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8080,8 +8080,8 @@
   {
    "frame": 383,
    "t": 12.767,
-   "latency_ms": 14.21,
-   "ema_ms": 14.04,
+   "latency_ms": 15.17,
+   "ema_ms": 14.49,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -8101,8 +8101,8 @@
   {
    "frame": 384,
    "t": 12.8,
-   "latency_ms": 15.56,
-   "ema_ms": 14.31,
+   "latency_ms": 15.29,
+   "ema_ms": 14.63,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8122,8 +8122,8 @@
   {
    "frame": 385,
    "t": 12.833,
-   "latency_ms": 14.41,
-   "ema_ms": 14.33,
+   "latency_ms": 14.7,
+   "ema_ms": 14.65,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8143,8 +8143,8 @@
   {
    "frame": 386,
    "t": 12.867,
-   "latency_ms": 14.75,
-   "ema_ms": 14.41,
+   "latency_ms": 13.6,
+   "ema_ms": 14.46,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -8164,8 +8164,8 @@
   {
    "frame": 387,
    "t": 12.9,
-   "latency_ms": 14.73,
-   "ema_ms": 14.46,
+   "latency_ms": 13.81,
+   "ema_ms": 14.34,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8185,8 +8185,8 @@
   {
    "frame": 388,
    "t": 12.933,
-   "latency_ms": 16.57,
-   "ema_ms": 14.84,
+   "latency_ms": 16.28,
+   "ema_ms": 14.69,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8206,8 +8206,8 @@
   {
    "frame": 389,
    "t": 12.967,
-   "latency_ms": 13.85,
-   "ema_ms": 14.66,
+   "latency_ms": 15.36,
+   "ema_ms": 14.81,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8227,8 +8227,8 @@
   {
    "frame": 390,
    "t": 13.0,
-   "latency_ms": 13.15,
-   "ema_ms": 14.39,
+   "latency_ms": 13.89,
+   "ema_ms": 14.64,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8248,8 +8248,8 @@
   {
    "frame": 391,
    "t": 13.033,
-   "latency_ms": 14.3,
-   "ema_ms": 14.38,
+   "latency_ms": 13.42,
+   "ema_ms": 14.42,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8269,8 +8269,8 @@
   {
    "frame": 392,
    "t": 13.067,
-   "latency_ms": 22.19,
-   "ema_ms": 15.78,
+   "latency_ms": 17.21,
+   "ema_ms": 14.93,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8290,8 +8290,8 @@
   {
    "frame": 393,
    "t": 13.1,
-   "latency_ms": 14.32,
-   "ema_ms": 15.52,
+   "latency_ms": 21.06,
+   "ema_ms": 16.03,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -8311,8 +8311,8 @@
   {
    "frame": 394,
    "t": 13.133,
-   "latency_ms": 15.82,
-   "ema_ms": 15.57,
+   "latency_ms": 15.68,
+   "ema_ms": 15.97,
    "active_tiles": 4,
    "active_frac": 0.00049,
    "active_pct": 0.049,
@@ -8332,8 +8332,8 @@
   {
    "frame": 395,
    "t": 13.167,
-   "latency_ms": 13.25,
-   "ema_ms": 15.15,
+   "latency_ms": 16.22,
+   "ema_ms": 16.01,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -8353,8 +8353,8 @@
   {
    "frame": 396,
    "t": 13.2,
-   "latency_ms": 15.0,
-   "ema_ms": 15.12,
+   "latency_ms": 14.53,
+   "ema_ms": 15.75,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -8374,8 +8374,8 @@
   {
    "frame": 397,
    "t": 13.233,
-   "latency_ms": 13.53,
-   "ema_ms": 14.84,
+   "latency_ms": 13.51,
+   "ema_ms": 15.34,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -8395,8 +8395,8 @@
   {
    "frame": 398,
    "t": 13.267,
-   "latency_ms": 13.51,
-   "ema_ms": 14.6,
+   "latency_ms": 14.27,
+   "ema_ms": 15.15,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -8416,8 +8416,8 @@
   {
    "frame": 399,
    "t": 13.3,
-   "latency_ms": 14.88,
-   "ema_ms": 14.65,
+   "latency_ms": 15.05,
+   "ema_ms": 15.13,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8437,8 +8437,8 @@
   {
    "frame": 400,
    "t": 13.333,
-   "latency_ms": 18.33,
-   "ema_ms": 15.31,
+   "latency_ms": 14.59,
+   "ema_ms": 15.03,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8458,8 +8458,8 @@
   {
    "frame": 401,
    "t": 13.367,
-   "latency_ms": 13.52,
-   "ema_ms": 14.99,
+   "latency_ms": 13.9,
+   "ema_ms": 14.83,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -8479,8 +8479,8 @@
   {
    "frame": 402,
    "t": 13.4,
-   "latency_ms": 13.24,
-   "ema_ms": 14.68,
+   "latency_ms": 16.54,
+   "ema_ms": 15.14,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8500,8 +8500,8 @@
   {
    "frame": 403,
    "t": 13.433,
-   "latency_ms": 14.76,
-   "ema_ms": 14.69,
+   "latency_ms": 15.12,
+   "ema_ms": 15.13,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8521,8 +8521,8 @@
   {
    "frame": 404,
    "t": 13.467,
-   "latency_ms": 15.86,
-   "ema_ms": 14.9,
+   "latency_ms": 15.02,
+   "ema_ms": 15.11,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -8542,8 +8542,8 @@
   {
    "frame": 405,
    "t": 13.5,
-   "latency_ms": 14.32,
-   "ema_ms": 14.8,
+   "latency_ms": 15.04,
+   "ema_ms": 15.1,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -8563,8 +8563,8 @@
   {
    "frame": 406,
    "t": 13.533,
-   "latency_ms": 14.35,
-   "ema_ms": 14.72,
+   "latency_ms": 15.2,
+   "ema_ms": 15.12,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8584,8 +8584,8 @@
   {
    "frame": 407,
    "t": 13.567,
-   "latency_ms": 13.8,
-   "ema_ms": 14.55,
+   "latency_ms": 13.57,
+   "ema_ms": 14.84,
    "active_tiles": 10,
    "active_frac": 0.00123,
    "active_pct": 0.123,
@@ -8605,8 +8605,8 @@
   {
    "frame": 408,
    "t": 13.6,
-   "latency_ms": 14.68,
-   "ema_ms": 14.58,
+   "latency_ms": 18.89,
+   "ema_ms": 15.57,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8626,8 +8626,8 @@
   {
    "frame": 409,
    "t": 13.633,
-   "latency_ms": 13.48,
-   "ema_ms": 14.38,
+   "latency_ms": 13.6,
+   "ema_ms": 15.21,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -8647,8 +8647,8 @@
   {
    "frame": 410,
    "t": 13.667,
-   "latency_ms": 13.65,
-   "ema_ms": 14.25,
+   "latency_ms": 14.26,
+   "ema_ms": 15.04,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8668,8 +8668,8 @@
   {
    "frame": 411,
    "t": 13.7,
-   "latency_ms": 13.69,
-   "ema_ms": 14.15,
+   "latency_ms": 13.98,
+   "ema_ms": 14.85,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -8689,8 +8689,8 @@
   {
    "frame": 412,
    "t": 13.733,
-   "latency_ms": 13.84,
-   "ema_ms": 14.09,
+   "latency_ms": 15.5,
+   "ema_ms": 14.97,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8710,8 +8710,8 @@
   {
    "frame": 413,
    "t": 13.767,
-   "latency_ms": 15.05,
-   "ema_ms": 14.26,
+   "latency_ms": 15.37,
+   "ema_ms": 15.04,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8731,8 +8731,8 @@
   {
    "frame": 414,
    "t": 13.8,
-   "latency_ms": 13.3,
-   "ema_ms": 14.09,
+   "latency_ms": 14.06,
+   "ema_ms": 14.86,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -8752,8 +8752,8 @@
   {
    "frame": 415,
    "t": 13.833,
-   "latency_ms": 22.09,
-   "ema_ms": 15.53,
+   "latency_ms": 15.51,
+   "ema_ms": 14.98,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8773,8 +8773,8 @@
   {
    "frame": 416,
    "t": 13.867,
-   "latency_ms": 14.11,
-   "ema_ms": 15.28,
+   "latency_ms": 13.65,
+   "ema_ms": 14.74,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -8794,8 +8794,8 @@
   {
    "frame": 417,
    "t": 13.9,
-   "latency_ms": 13.28,
-   "ema_ms": 14.92,
+   "latency_ms": 15.25,
+   "ema_ms": 14.83,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8815,8 +8815,8 @@
   {
    "frame": 418,
    "t": 13.933,
-   "latency_ms": 15.48,
-   "ema_ms": 15.02,
+   "latency_ms": 13.59,
+   "ema_ms": 14.61,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8836,8 +8836,8 @@
   {
    "frame": 419,
    "t": 13.967,
-   "latency_ms": 13.2,
-   "ema_ms": 14.69,
+   "latency_ms": 14.79,
+   "ema_ms": 14.64,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -8857,8 +8857,8 @@
   {
    "frame": 420,
    "t": 14.0,
-   "latency_ms": 13.15,
-   "ema_ms": 14.41,
+   "latency_ms": 13.95,
+   "ema_ms": 14.52,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -8878,8 +8878,8 @@
   {
    "frame": 421,
    "t": 14.033,
-   "latency_ms": 17.42,
-   "ema_ms": 14.95,
+   "latency_ms": 14.98,
+   "ema_ms": 14.6,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -8899,8 +8899,8 @@
   {
    "frame": 422,
    "t": 14.067,
-   "latency_ms": 14.36,
-   "ema_ms": 14.85,
+   "latency_ms": 14.86,
+   "ema_ms": 14.65,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8920,8 +8920,8 @@
   {
    "frame": 423,
    "t": 14.1,
-   "latency_ms": 14.39,
-   "ema_ms": 14.76,
+   "latency_ms": 15.14,
+   "ema_ms": 14.74,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -8941,8 +8941,8 @@
   {
    "frame": 424,
    "t": 14.133,
-   "latency_ms": 13.88,
-   "ema_ms": 14.6,
+   "latency_ms": 15.35,
+   "ema_ms": 14.85,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8962,8 +8962,8 @@
   {
    "frame": 425,
    "t": 14.167,
-   "latency_ms": 14.2,
-   "ema_ms": 14.53,
+   "latency_ms": 14.49,
+   "ema_ms": 14.78,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -8983,8 +8983,8 @@
   {
    "frame": 426,
    "t": 14.2,
-   "latency_ms": 14.27,
-   "ema_ms": 14.49,
+   "latency_ms": 13.95,
+   "ema_ms": 14.63,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -9004,8 +9004,8 @@
   {
    "frame": 427,
    "t": 14.233,
-   "latency_ms": 13.36,
-   "ema_ms": 14.28,
+   "latency_ms": 14.25,
+   "ema_ms": 14.56,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -9025,8 +9025,8 @@
   {
    "frame": 428,
    "t": 14.267,
-   "latency_ms": 14.62,
-   "ema_ms": 14.34,
+   "latency_ms": 13.41,
+   "ema_ms": 14.36,
    "active_tiles": 9,
    "active_frac": 0.0011,
    "active_pct": 0.11,
@@ -9046,8 +9046,8 @@
   {
    "frame": 429,
    "t": 14.3,
-   "latency_ms": 14.07,
-   "ema_ms": 14.29,
+   "latency_ms": 17.28,
+   "ema_ms": 14.88,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -9067,8 +9067,8 @@
   {
    "frame": 430,
    "t": 14.333,
-   "latency_ms": 14.81,
-   "ema_ms": 14.39,
+   "latency_ms": 13.42,
+   "ema_ms": 14.62,
    "active_tiles": 8,
    "active_frac": 0.00098,
    "active_pct": 0.098,
@@ -9088,8 +9088,8 @@
   {
    "frame": 431,
    "t": 14.367,
-   "latency_ms": 13.84,
-   "ema_ms": 14.29,
+   "latency_ms": 14.59,
+   "ema_ms": 14.61,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -9109,8 +9109,8 @@
   {
    "frame": 432,
    "t": 14.4,
-   "latency_ms": 14.96,
-   "ema_ms": 14.41,
+   "latency_ms": 14.32,
+   "ema_ms": 14.56,
    "active_tiles": 3,
    "active_frac": 0.00037,
    "active_pct": 0.037,
@@ -9130,8 +9130,8 @@
   {
    "frame": 433,
    "t": 14.433,
-   "latency_ms": 14.28,
-   "ema_ms": 14.39,
+   "latency_ms": 16.95,
+   "ema_ms": 14.99,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -9151,8 +9151,8 @@
   {
    "frame": 434,
    "t": 14.467,
-   "latency_ms": 15.21,
-   "ema_ms": 14.53,
+   "latency_ms": 13.96,
+   "ema_ms": 14.81,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -9172,8 +9172,8 @@
   {
    "frame": 435,
    "t": 14.5,
-   "latency_ms": 13.24,
-   "ema_ms": 14.3,
+   "latency_ms": 14.28,
+   "ema_ms": 14.71,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -9193,8 +9193,8 @@
   {
    "frame": 436,
    "t": 14.533,
-   "latency_ms": 12.67,
-   "ema_ms": 14.01,
+   "latency_ms": 12.8,
+   "ema_ms": 14.37,
    "active_tiles": 0,
    "active_frac": 0.0,
    "active_pct": 0.0,
@@ -9214,8 +9214,8 @@
   {
    "frame": 437,
    "t": 14.567,
-   "latency_ms": 14.12,
-   "ema_ms": 14.03,
+   "latency_ms": 14.64,
+   "ema_ms": 14.42,
    "active_tiles": 7,
    "active_frac": 0.00086,
    "active_pct": 0.086,
@@ -9235,8 +9235,8 @@
   {
    "frame": 438,
    "t": 14.6,
-   "latency_ms": 14.24,
-   "ema_ms": 14.07,
+   "latency_ms": 15.83,
+   "ema_ms": 14.67,
    "active_tiles": 2,
    "active_frac": 0.00025,
    "active_pct": 0.025,
@@ -9256,8 +9256,8 @@
   {
    "frame": 439,
    "t": 14.633,
-   "latency_ms": 13.38,
-   "ema_ms": 13.94,
+   "latency_ms": 14.71,
+   "ema_ms": 14.68,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,
@@ -9277,8 +9277,8 @@
   {
    "frame": 440,
    "t": 14.667,
-   "latency_ms": 15.19,
-   "ema_ms": 14.17,
+   "latency_ms": 13.44,
+   "ema_ms": 14.45,
    "active_tiles": 4,
    "active_frac": 0.00049,
    "active_pct": 0.049,
@@ -9298,8 +9298,8 @@
   {
    "frame": 441,
    "t": 14.7,
-   "latency_ms": 14.43,
-   "ema_ms": 14.21,
+   "latency_ms": 16.09,
+   "ema_ms": 14.75,
    "active_tiles": 4,
    "active_frac": 0.00049,
    "active_pct": 0.049,
@@ -9319,8 +9319,8 @@
   {
    "frame": 442,
    "t": 14.733,
-   "latency_ms": 14.51,
-   "ema_ms": 14.27,
+   "latency_ms": 14.65,
+   "ema_ms": 14.73,
    "active_tiles": 2,
    "active_frac": 0.00025,
    "active_pct": 0.025,
@@ -9340,8 +9340,8 @@
   {
    "frame": 443,
    "t": 14.767,
-   "latency_ms": 14.01,
-   "ema_ms": 14.22,
+   "latency_ms": 14.21,
+   "ema_ms": 14.64,
    "active_tiles": 2,
    "active_frac": 0.00025,
    "active_pct": 0.025,
@@ -9361,8 +9361,8 @@
   {
    "frame": 444,
    "t": 14.8,
-   "latency_ms": 16.15,
-   "ema_ms": 14.57,
+   "latency_ms": 14.71,
+   "ema_ms": 14.65,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -9382,8 +9382,8 @@
   {
    "frame": 445,
    "t": 14.833,
-   "latency_ms": 14.09,
-   "ema_ms": 14.48,
+   "latency_ms": 14.79,
+   "ema_ms": 14.68,
    "active_tiles": 3,
    "active_frac": 0.00037,
    "active_pct": 0.037,
@@ -9403,8 +9403,8 @@
   {
    "frame": 446,
    "t": 14.867,
-   "latency_ms": 15.48,
-   "ema_ms": 14.66,
+   "latency_ms": 13.7,
+   "ema_ms": 14.5,
    "active_tiles": 2,
    "active_frac": 0.00025,
    "active_pct": 0.025,
@@ -9424,8 +9424,8 @@
   {
    "frame": 447,
    "t": 14.9,
-   "latency_ms": 14.24,
-   "ema_ms": 14.59,
+   "latency_ms": 14.09,
+   "ema_ms": 14.43,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -9445,8 +9445,8 @@
   {
    "frame": 448,
    "t": 14.933,
-   "latency_ms": 13.26,
-   "ema_ms": 14.35,
+   "latency_ms": 15.59,
+   "ema_ms": 14.64,
    "active_tiles": 5,
    "active_frac": 0.00061,
    "active_pct": 0.061,
@@ -9466,8 +9466,8 @@
   {
    "frame": 449,
    "t": 14.967,
-   "latency_ms": 13.91,
-   "ema_ms": 14.27,
+   "latency_ms": 15.29,
+   "ema_ms": 14.75,
    "active_tiles": 6,
    "active_frac": 0.00074,
    "active_pct": 0.074,

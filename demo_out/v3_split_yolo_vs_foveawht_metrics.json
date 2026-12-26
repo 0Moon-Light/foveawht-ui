@@ -30,7 +30,7 @@
   "p90_ms": 3.07,
   "dets_per_frame_median": 24
  },
- "protocol": "Both models measured frame-by-frame on the same 1920x1080 stream (assets/demo_screen.jpg + composited moving cursor + click ripple, foveawht_ui/scenes.py) on the benchmark GPU; wall-clock with torch.cuda.synchronize() before and after. Renderer displays inference measurements from split_demo_infer.json verbatim (on-card value = EMA 0.82; sparklines = raw per-frame samples). Benchmark table parsed from results/*.json.",
+ "protocol": "Both models measured frame-by-frame on the same 1920x1080 stream (assets/demo_screen.jpg + composited moving cursor + click ripple, foveawht_ui/scenes.py) on the benchmark GPU; wall-clock with torch.cuda.synchronize() before and after. Renderer displays inference measurements from split_demo_infer.json verbatim (on-card value = EMA 0.82; trace = raw per-frame samples; faint static trace = full 450 frames). Benchmark table parsed from results/*.json.",
  "log": [
   {
    "frame": 0,

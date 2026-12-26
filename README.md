@@ -8,9 +8,11 @@ v3 upgrade over [v2](https://github.com/0Moon-Light/foveawht-ui/tree/b9d4aa6):
 - **Temporal Delta-WHT**: per-tile mean-or-max change test (`τ=2.5e-4`, `τ_max=0.02`), measured on both GPUs, plus an opt-in frame gate whose accuracy cost is measured and reported (off by default on sm_80+).
 - **Real-world evaluation**: 350 live web pages / 37 domains / 336 unique URLs, DOM-heuristic labels, never used for training or model/threshold selection; FoveaWHT‑UI v3 scores **mAP@50 0.0022** on it — a near-total transfer failure, documented below alongside YOLOv8n and YOLO11n trained on the same synthetic split at imgsz 1088 (1080 requested).
 
+![FoveaWHT-UI v3 at a glance](assets/fig_v3_summary.png)
+
 ![FoveaWHT-UI v3 demo poster](demo_out/v3_demo_poster.png)
 
-*15-second live clip rendered on the GTX 1650: [`demo_out/v3_demo.mp4`](demo_out/v3_demo.mp4) (1920×1080 · 30 fps · H.264 · 15.0 s · 3.7 MB) · GIF preview below (12 fps):*
+*15-second live clip rendered on the GTX 1650: [`demo_out/v3_demo.mp4`](demo_out/v3_demo.mp4) (1920×1080 · 30 fps · H.264 · 15.0 s · 3.1 MB) · GIF preview below (12 fps):*
 
 ![FoveaWHT-UI v3 demo clip](demo_out/v3_demo.gif)
 
@@ -179,11 +181,11 @@ Reading: pretrained COCO-initialised YOLO baselines fit the synthetic layout fam
 
 | metric | median | p90 | min | max |
 |---|---|---|---|---|
-| frame latency (all 450) | **14.12 ms** | 15.92 ms | 12.56 ms | 86.54 ms |
-| active Δ tiles (warm frames 1–449) | **8 (0.098%)** | 10 (0.123%) | 0 | 131 (1.61%) |
-| detections / frame | 23 | 24 | 21 | 25 |
+| frame latency (all 450) | **14.27 ms** | 15.74 ms | 12.80 ms | 88.21 ms |
+| active Δ tiles (warm frames 1–449) | **8 (0.098%)** | 10 (0.123%) | 0 | 91 (1.12%) |
+| detections / frame | 24 | 25 | 21 | 26 |
 
-Frame 0 is the cold full stem (15.83 ms); frame 1 (86.54 ms) is the first delta-patch call where the allocator/kernel warms up. The delta card's "full 15.9 → Δ 13.0 ms" comes from the GTX 1650 `gtx1650_delta_v3.json` medians. The per-frame HUD number is the measured wall-clock of that frame (EMA 0.82 on the card, raw samples in the sparkline).
+Frame 0 is the cold full stem (16.31 ms); frame 1 (88.21 ms) is the first delta-patch call where the allocator/kernel warms up. The delta card's "full 15.9 → Δ 13.0 ms" comes from the GTX 1650 `gtx1650_delta_v3.json` medians. The per-frame HUD number is the measured wall-clock of that frame (EMA 0.82 on the card, raw samples in the sparkline).
 
 ### 2.7 Split-screen YOLO vs FoveaWHT-UI v3 clip
 
@@ -191,7 +193,7 @@ Frame 0 is the cold full stem (15.83 ms); frame 1 (86.54 ms) is the first delta-
 
 ![Split-screen YOLO11n vs FoveaWHT-UI v3](demo_out/v3_split_yolo_vs_foveawht_poster.png)
 
-*Clip: [`demo_out/v3_split_yolo_vs_foveawht.mp4`](demo_out/v3_split_yolo_vs_foveawht.mp4) · 1920×1080 · 30 fps · 15.0 s · 1.4 MB · GIF preview: [`demo_out/v3_split_yolo_vs_foveawht.gif`](demo_out/v3_split_yolo_vs_foveawht.gif) (12 fps, 3.7 MB).*
+*Clip: [`demo_out/v3_split_yolo_vs_foveawht.mp4`](demo_out/v3_split_yolo_vs_foveawht.mp4) · 1920×1080 · 30 fps · 15.0 s · 0.9 MB · GIF preview: [`demo_out/v3_split_yolo_vs_foveawht.gif`](demo_out/v3_split_yolo_vs_foveawht.gif) (12 fps, 2.7 MB).*
 
 | metric (450 frames, 15.0 s) | YOLO11n (imgsz 1088, conf 0.25) | FoveaWHT-UI v3 (BF16, score 0.30) |
 |---|---|---|
@@ -214,7 +216,7 @@ Note: `scripts/infer_split_frames.py` was run with `--fovea-weights weights/ui_v
 - **v3 is a continuation of v2, not a from-scratch retrain.** Starting from the v2 epoch-10 checkpoint (`weights/ui_v2_best.pt`) on the RTX 5060 Ti (shared with VLLM), 51–68 s/epoch training plus ~5 s validation:
   - **Stage v3** — 8 epochs, spatial router introduced and **router reset** (`--reset-router`), coarse card head added (`--coarse-head --router-kind spatial --dim 192 --depth 4 --heads 6`), cosine LR. Val mAP@50 rises 0.5718 → **0.7343** (mAP@50–95 0.3563 → 0.5218); card AP@50 0.274 → 0.645; router recall 0.385 → 0.492. Log: `results/train_log_v3.jsonl`.
   - **Stage v3r** — fine-tune all weights 6 epochs from v3 epoch 8 (`--init-from weights/ui_v3_best.pt --lr 1.5e-4 --warmup 50 --router-lr-scale 6.0 --router-loss-weight 2.0 --router-rank-weight 0.35 --router-margin 1.25`). Val mAP@50 0.7547 → **0.7991** (mAP@50–95 0.5168 → 0.5747); card 0.6145 → 0.6619; router recall 0.5259 → 0.5371. Log: `results/train_log_v3_final.jsonl`. This final checkpoint is `weights/ui_v3_best.pt` (epoch 6, 6.4 MB, optimizer state stripped).
-  - Figures are generated from those two logs by `scripts/make_figures.py`; the dashed boundary is the v3 → v3r stage split.
+  - Figures (`assets/fig_training.svg/.png`, `assets/fig_architecture.svg`, `assets/fig_v3_summary.svg/.png`) are regenerated from the logs and saved JSONs by `scripts/make_figures.py`; the dashed line is the v3 → v3r stage split.
 - **Router restart note:** as in v2, resetting the router and retraining it with the spatial context + ranking objective helped routing (+0.10 recall over v2) but the target of 0.75+ was not reached; the best logged checkpoint is epoch 6 of v3r.
 
 ---
@@ -284,7 +286,7 @@ tests/            19 pytest tests (WHT parity, routing, sparse top-k, class-awar
 weights/          ui_v3_best.pt (v3r epoch 6, final), ui_v2_best.pt + ui_v2_stage1.pt (v2 checkpoints)
 data/             synth/val (200), real/test (350 pages + DOM-heuristic labels)
 results/          raw JSON/JSONL outputs of every number in this README (v2 and v3)
-assets/           demo_screen.jpg, fig_architecture.svg, fig_training.svg/.png
+assets/           demo_screen.jpg, fig_architecture.svg, fig_training.svg/.png, fig_v3_summary.svg/.png
 demo_out/         v3_demo.mp4/.gif/poster/stills/metrics.json, v3 split-screen clip, v2 demo artifacts
 ```
 
