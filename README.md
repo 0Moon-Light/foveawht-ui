@@ -13,6 +13,8 @@ Quantitative results below are taken from saved JSON/JSONL artifacts in `results
 - **Temporal Delta-WHT is hardware- and precision-dependent.** With the per-tile mean-or-max change test it gives **1.22× speedup with 0/90 detection mismatches on GTX 1650 FP32**, but **0.98× (no win) with 25/90 detection-set mismatches on RTX 5060 Ti BF16**. The optional frame gate is faster (2.47–3.16×) but **lossy** (85–89 of 90 frames differ from full recompute) and is off by default on sm_80+.
 - **Timing boundary.** "e2e" and the split-screen latency measure the **GPU path**: a normalized float GPU tensor → decoded pixel boxes, including graph replay, D2H of ≤72 candidates, CPU threshold/dedup and pixel scaling. They **exclude screen capture, host image decoding/resizing/normalization and H2D transfer**. YOLO's `predict()` timings start from a CPU image and include preprocessing and H2D transfer (but not screen capture). See [§3.3](#33-latency-and-peak-memory) and [§6](#6-limitations-and-threats-to-validity).
 
+![FoveaWHT-UI v3 animated pipeline on unseen en.wikipedia.org](demo_out/foveawht_linkedin_demo_rtx.gif)
+
 ![FoveaWHT-UI v3 at a glance](assets/fig_v3_summary.png)
 
 ---
@@ -36,9 +38,9 @@ Background: v2 was trained from scratch on synthetic screens. **v3 is a continua
 | **Fast decode / CUDA Graph** | 3×3 centerness local-max → fixed `topk(64)` foveal peaks + `topk(8)` coarse peaks → packed `[1, 72, 10]` tensor. Forward + local-max + top-K + packing are captured in one CUDA Graph. CPU does centerness threshold, class-aware IoU greedily dedup (0.55) and box/click pixel scaling. | `foveawht_ui/decode.py`, `fast.py` |
 | **Temporal Delta-WHT** | Per-tile cache of stem features and projected tokens. A tile is re-transformed/re-projected iff mean $|Δ\text{pixel}| > τ$ **or** max $|Δ\text{pixel}| > τ_{\max}$ ($τ=2.5×10^{-4}$, $τ_{\max}=0.02$). Backbone, heads and decode still run every frame. Optional `--frame-gate` reuses the previous frame's output below `gate_frac=0.002` changed tiles. | `foveawht_ui/delta.py` |
 
-Architecture diagram (`scripts/make_figures.py`):
+Architecture diagram:
 
-![FoveaWHT-UI v3 architecture](assets/fig_architecture.svg)
+![FoveaWHT-UI v3 arXiv-style architecture](assets/arxiv_fig1_architecture.svg)
 
 **Model configuration.** 1,661,524 parameters; dim 192; depth 4; 6 heads; MLP ratio 2; 16×16 tiles; `route_budget=512`, `route_frac=0.20`; 8×8 periphery; `router_kind=spatial`, `router_channels=64`, `router_dil2=2`; `coarse_head=true`; `rope_cycles=64`; 5 classes (`button`, `input`, `icon`, `text`, `card`). Final checkpoint: `weights/ui_v3_best.pt` (6.4 MB; epoch 6 of stage v3r; optimizer state stripped). The v2 checkpoint is included as `weights/ui_v2_best.pt`.
 
@@ -185,7 +187,7 @@ The router is evaluated against the soft tile target and the `ui_mask` defined i
 
 The real split (350 pages, 28,372 DOM-heuristic boxes, 81.06 boxes/image) was frozen before v3 evaluation and never used for training, checkpoint selection, threshold selection or router tuning. Evaluation is BF16 reference decode, threshold 0.10 (`results/rtx5060ti_eval_real_v3.json`).
 
-**FoveaWHT-UI v3 on real pages:**
+**FoveaWHT-UI v3 on real pages (synthetic-only baseline):**
 
 | Metric | Value |
 |---|---|
@@ -195,6 +197,20 @@ The real split (350 pages, 28,372 DOM-heuristic boxes, 81.06 boxes/image) was fr
 | router Top-M UI recall / precision (GT tile fraction 23.5%) | 0.2129 / 0.6481 |
 | background pruned / object centres covered (28,372 boxes) | 0.9747 / 0.2845 |
 | oracle ranking of the same target / upper bound | 0.3595 / 0.3646 |
+
+**Follow-up: MediaWiki-free real-web fine-tuning (`weights/ui_v3_real_rtx_best.pt`).** Fine-tuned from `ui_v3_best.pt` on **862 unique real pages across 70 domains** (strictly excluding `en.wikipedia.org`, `simple.wikipedia.org`, `en.wiktionary.org`, `news.ycombinator.com`, `vercel.com`, `grafana.com`, and `ui.shadcn.com`) for 60 epochs on RTX 5060 Ti (`B=8`, `lr=3e-4`, log: `results/train_log_real_rtx.jsonl`). Best held-out checkpoint (**ep 25**) on the **83 unseen validation pages / 5 domains**:
+
+| Checkpoint | Held-out mAP@50 | mAP@50–95 | router `ui_recall` | `card` / `text` / `button` AP@50 |
+|---|---:|---:|---:|---|
+| Synthetic-only (`ui_v3_best.pt`) | 0.0022 | 0.0005 | 0.21 | 0.001 / 0.001 / 0.009 |
+| Real-web FT, 267p (`GTX 1650`, 15 ep.) | 0.0065 | 0.001 | 0.26 | 0.01 / 0.01 / 0.01 |
+| **Real-web FT, 862p non-MediaWiki (`RTX 5060 Ti`, ep 25/60)** | **0.0200** (`9.1×`) | **0.004** | **0.26** | **0.07 / 0.03 / 0.01** |
+
+Qualitative zero-shot run on an unseen `en.wikipedia.org` screenshot (`1024×536`, `thr=0.32`, `IoU=0.35`, `n=27`; router `max σ(sᵢ)`: `0.382 → 0.785`, `79.96%` tiles pruned):
+
+![FoveaWHT-UI v3 MediaWiki-free real-web fine-tuning](assets/arxiv_fig4_wikipedia_rtx.png)
+
+*Even after a 9.1× gain, the 1.66M-param model remains ~5× below COCO-pretrained YOLO (`0.09–0.10` mAP@50) on real web pages; closing the gap requires larger, cleaner real-web datasets (3k–5k+ pages) and multi-scale augmentation.*
 
 | Class | GT boxes | Predicted | AP@50 |
 |---|---:|---:|---:|

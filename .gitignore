@@ -1,5 +1,9 @@
 # data & generated artifacts
 data/synth/train/
+data/real_domain_split/
+data/real_ft_clean/
+data/real_ft_v2/
+data/real_train_raw/
 demo_out/tmp/
 *.pyc
 __pycache__/
